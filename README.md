@@ -1,242 +1,59 @@
-# CS9618 Topical Quiz
+# CS9618 Study Desk
 
-A personal, offline-first exam platform for **Cambridge International AS Level Computer Science (9618)**.
-It mirrors the class exam portal ([shalgalt.online](https://www.shalgalt.online)) — same dark card layout, same
-"marks · duration / result available / ready" language — but rebuilt for one student:
+An independent revision workspace for **Cambridge International AS & A Level Computer Science (9618)**. Plan your study, practise under timed conditions, and review how to approach past-paper questions.
 
-- **Practise every class-test topic**, with a matching mark scheme, so you can re-take a paper any time, as many times as you like.
-- **AI-generated mocks** in the same style for the chapters your teacher has not tested yet.
+**[Open the public Study Desk](https://mais-pac.github.io/Computer-Science-9618/index.html)** · [Move your progress](#move-your-timed-practice-and-progress) · [Run locally](#run-locally) · [Hosting and privacy](#hosting-and-privacy)
 
-> ### ⚠️ Read this before you trust a "teacher test"
->
-> The `teacher` exams in this repo are **reconstructions**, not the papers your teacher handed out.
-> Their wording, marks and mark schemes were written from the class portal's *exam list* (titles,
-> durations, marks, chapters) and the 9618 syllabus — never from the real question papers.
->
-> **Two papers are now built from real marked scripts** — the **Chapter 4 Assessment** and
-> **Processor Fundamentals + Parameter Passing (Chapter 5)**. For those, the question text, part labels and
-> per-part marks are transcribed from a marked result screen, and the model answers are written against that
-> marking. Everything else is still a reconstruction. Two figures were **cropped out of those screenshots** and are marked as such in
-> the paper itself. The circuit-drawing parts (2b, 4b, 5c) are now **interactive simulator questions** whose
-> model circuits are verified against every input combination. Two figures were cropped out of the screenshots
-> and are flagged inline: Q3's original expression is unknown (only its truth-table output was visible), and
-> the truth table above Q2 was never captured.
->
-> Treat every "teacher" paper as high-quality practice built on the right syllabus points — **not**
-> as a copy of what you were actually given. Mark yourself honestly and correct anything you have
-> the real wording for.
-- **Concise notes** for Paper 1 (theory) and Paper 2 (pseudocode/programming), with the exam traps and rapid-recall tables.
-- **Pseudocode training**: Cambridge syntax reference + 10 graded drills with model answers.
-- **Circuit simulator**: drag gates onto a grid, wire them up, toggle the inputs and watch the output — the same
-  way you build circuits in the class portal. "Check my circuit" compares your drawing with the model answer
-  by truth table, so any correctly-wired equivalent passes.
-- **Progress tracking**: marks, percentages, per-topic mastery, weakest-topic ranking, attempt history.
-- **No login, no server, no trackers.** Everything runs from static files; your answers and results live in your browser.
+## Study tools
 
-![Home](docs/screenshots/01-home.png)
+| Tool | What it does |
+| --- | --- |
+| [Master Plan](https://mais-pac.github.io/Computer-Science-9618/master-plan.html), [AS Roadmap](https://mais-pac.github.io/Computer-Science-9618/study-plan.html), and [Calendar](https://mais-pac.github.io/Computer-Science-9618/calendar-plan.html) | Organise revision into milestones, topic checklists, and study sessions. |
+| [Topic Analysis](https://mais-pac.github.io/Computer-Science-9618/analysis.html) | Explore historical topic patterns, mark distributions, and grade thresholds. These are not predictions. |
+| [Worked Solutions](https://mais-pac.github.io/Computer-Science-9618/worked-solutions.html) and [Question Bank](https://mais-pac.github.io/Computer-Science-9618/questions.html) | Find the right paper and variant, read an independent walkthrough, and select questions for practice. |
+| [Coding Studio](https://mais-pac.github.io/Computer-Science-9618/coding-studio.html) and [Logic Gate Lab](https://mais-pac.github.io/Computer-Science-9618/logic-gates.html) | Practise SQL, assembly, Python, and pseudocode, or build and test a circuit. |
+| [Timed Practice](https://mais-pac.github.io/Computer-Science-9618/exams.html) and [Progress](https://mais-pac.github.io/Computer-Science-9618/progress.html) | Sit original practice sets, self-mark written answers, and review attempt history. |
 
-| Exam player | Result & self-marking |
-|---|---|
-| ![Exam](docs/screenshots/03-exam-player.png) | ![Result](docs/screenshots/04-result.png) |
+## Public and private editions
 
-| Notes | Pseudocode drills |
-|---|---|
-| ![Notes](docs/screenshots/05-notes.png) | ![Pseudocode](docs/screenshots/06-pseudocode.png) |
+- **Public Study Desk:** A static, guest-only site with 85 built-in timed practice sets, including original chapter quizzes, mixed practice, and AI mocks. It does not distribute classroom assessments or provide student accounts. A private backup can add your own timed sets and progress to the browser you use.
+- **Private Study Desk:** A separate, access-controlled Node.js installation with Teacher quizzes, the supplied Teacher Mock, and student sign-up and sign-in. Signed-in students can sync question-bank statuses and built-in attempt summaries on that installation. Written answers, drafts, and full reviews stay in the browser unless you export them.
 
----
+## Move your timed practice and progress
 
-## Quick start
+1. In the **same browser and 8080 Study Desk preview where you practised**, open **Progress → Backup / restore → Export backup with timed sets**. Reload that preview if you still see the old backup dialog. This creates a private JSON file with your local attempts, answers, drafts, and timed sets.
+2. On the [live Timed Practice page](https://mais-pac.github.io/Computer-Science-9618/exams.html#local-practice), select **Restore a backup → Import backup** and choose that file. The site reads it locally, keeps existing records with the same IDs, and leaves the 8080 copy unchanged.
+3. Open **Teacher quizzes → Open mock** (or **Resume mock**), and check **Progress → Attempt history** for your imported results. A resumed draft keeps its original deadline.
 
-Open the platform by double-clicking **`index.html`** — it works straight from the filesystem, offline,
-from an USB stick, from your phone. Nothing to install.
+Keep the backup file private. It can contain classroom questions and your answers. This moves browser records; it does not migrate logins, server-only scores, or create cross-device sync on the public site.
 
-For the best experience (and so links like `notes.html?paper=paper-2` keep their query strings), serve it locally:
+## Mark schemes
 
-```bash
-# option 1 — Python (already installed on macOS/Linux)
-npm run serve          # → http://localhost:8080
+The [Mark Scheme Reader](docs/mark-scheme-reader.md) keeps independent walkthroughs separate from official marking. On the public site, select the matching PDF once per paper to open supported **Mark Scheme Answer** sections inline. The file is checked against the exact edition and processed on the device, not uploaded. The private installation can use a separately configured library of authorised PDFs.
 
-# option 2 — Node
-npx serve .
+## Run locally
+
+Use **Node.js 22.13 or later** (see [the pinned version](.node-version)). To build and preview the public edition, run these commands from the repository root. The last command uses Python 3 to serve only the generated public files.
+
+```sh
+npm ci
+npm run build:pages
+python3 -m http.server 8090 --bind 127.0.0.1 --directory build/pages-desk
 ```
 
----
+Open [http://127.0.0.1:8090](http://127.0.0.1:8090). This serves the public guest edition, not the private application. Run `npm run test:pages` to validate the public build and `npm run test:mark-schemes` to check the PDF reader. `public-desk/` contains the reviewed site inputs; `scripts/` contains the builders and tests. Edit the inputs rather than the generated `build/` files.
 
-## What is in the box
+## Hosting and privacy
 
-| Page | What it does |
-|---|---|
-| `index.html` | Dashboard: exam cards, question-bank stats, weakest topics, "not attempted yet" |
-| `exams.html` | All exams with search + filters (teacher / AI, Paper 1 / Paper 2, chapter) |
-| `exam.html?id=…` | The exam player: timer, question navigator, flags, autosave, resume, auto-submit |
-| `result.html?attempt=…` | Score ring, grade, topic breakdown, **self-marked** written answers, full review with "why" |
-| `notes.html?paper=…` | Paper 1 / Paper 2 notes, contents sidebar, "mark revised" per section, print to PDF |
-| `code.html` | Cambridge pseudocode reference (copy buttons) + 10 drills with hidden model answers |
-| *in-exam* | Logic-circuit simulator for `circuit` questions: palette of gates, drag to move, drag between pins to wire, click an INPUT to toggle 0/1, live X readout |
-| `progress.html` | Attempt history, average, topic mastery bars, exam coverage, backup/restore |
-| `builder.html` | Paste a new exam as JSON → validate → save to this browser (no rebuild needed) |
+| Goal | Recommended setup |
+| --- | --- |
+| Publish the public edition on GitHub | Follow the [GitHub Pages release guide](docs/github-pages.md). Publish only `build/pages-desk/`, not the repository root. |
+| Give the public edition a free Cloudflare address | Use [Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/git-integration/) with `npm run build:pages` as the build command and `build/pages-desk` as the output directory. The selected project name determines its `*.pages.dev` address, subject to availability. |
+| Use a domain you control | If you already own a domain, you can [attach a subdomain](https://developers.cloudflare.com/pages/configuration/custom-domains/) such as `study.example.com` without registering another domain. Registering a new domain normally has a renewal cost. |
+| Open the full edition privately from another device | Use the separate Windows bundle with [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve), not Funnel. Enable Serve, launch `Start Study Desk.cmd` from the extracted bundle, and paste the assigned `*.ts.net` HTTPS address. Open that same address from a device connected to the tailnet. The Windows host must stay awake and running. No separate domain is needed. |
 
-Keyboard while sitting an exam: `←` `→` move, `A`–`D` pick an option, `F` flag.
+Repository visibility, automatic deployments, and visitor access are separate settings. If you use Cloudflare for the public edition, deploy only the reviewed static build from a reviewed branch. A Git connection does not make the website private or add student accounts. On GitHub Free, making the repository private unpublishes its GitHub Pages site; it does not secure a site deployed elsewhere.
 
----
+## Attribution
 
-## Content included
-
-**Teacher-topic papers (reconstructions — see the warning above)** — 5 exams
-
-| Exam | Paper | Marks | Time |
-|---|---|---|---|
-| Chapter 3 – Hardware | 1 | 40 | 50 min |
-| AS Computer Science – Chapters 1 & 2 Test | 1 | 40 | 40 min |
-| Chapter 4 Assessment: Record Data Types, Subroutines and Logic Circuits | 2 | 50 | 45 min |  ← real question text, 2 figures missing
-| Assembly Language – Question Paper | 1 | 46 | 40 min |
-| Processor Fundamentals + Parameter Passing (**Ch 5**) | 1 | 45 | 45 min |  ← real question text
-
-**AI mocks** — Paper 1 (Sections 1–4, 40 marks) and Paper 2 (Sections 9–12, 50 marks).
-
-**Question bank** — 133 questions, 311 marks. Question types:
-
-- `mcq` — single-choice, auto-marked
-- `numeric` — number with tolerance, auto-marked
-- `trace` — trace table / truth table, partially marked, cell by cell
-- `text` — extended answer, **self-marked** against the mark scheme (tick what you actually wrote)
-- `circuit` — draw a logic circuit in the simulator, **self-marked** against the structure; an optional
-  `solution` graph powers the automatic "check my circuit" truth-table comparison
-
-> The teacher papers are reconstructions built from the class portal's exam list and the 9618 syllabus.
-> Where the original wording or a diagram is not available, the question is a faithful stand-in on the
-> same syllabus point, and every question carries a full mark scheme + explanation. The Chapter 4 and
-> Chapter 5 papers are the exceptions: their question text and part marks come from real marked result
-> screens, with any cropped figures flagged inline. Correct any question you have the exact text for —
-> see **HOW-TO-ADD-EXAMS.md**, it takes one minute per question.
-
----
-
-## Adding your own questions after each class test
-
-Three ways, easiest first:
-
-1. **In the browser** — `builder.html` → paste JSON → *Save to this browser*. The exam instantly appears in
-   `exams.html` and is stored in `localStorage`. Use `content/exams/_TEMPLATE.json` as the starting point.
-2. **In the repo** (recommended for anything you want to keep forever):
-   ```bash
-   cp content/exams/_TEMPLATE.json content/exams/ch5-system-software-2026-11-20.json
-   # edit the file, then add an entry to content/index.json
-   npm run build      # validates + embeds into content/data.js
-   git add -A && git commit -m "add chapter 5 test" && git push
-   ```
-3. **AI assist** — paste the question paper into any chatbot with the schema from
-   `EXAM-FORMAT.md` and ask it to output the JSON; then use option 1 or 2.
-
-### Circuit questions
-
-Use `"type": "circuit"`. The answer is an array of mark-scheme points, exactly like a `text` question. Add an
-optional `"solution"` so students can press **Check my circuit**:
-
-```json
-{
-  "id": "5c", "type": "circuit", "marks": 4, "topic": "hardware", "section": "3.2",
-  "text": "Draw the logic circuit for X = B AND (A OR C).",
-  "answer": [{ "text": "OR gate fed by A and C", "marks": 1 }],
-  "solution": {
-    "parts": [
-      { "id": "p1", "type": "SWITCH", "x": 40, "y": 70,  "label": "A" },
-      { "id": "g1", "type": "OR",     "x": 230, "y": 150 },
-      { "id": "g2", "type": "AND",    "x": 420, "y": 140 }
-    ],
-    "wires": [
-      { "from": "p1", "to": "g1", "term": 0 },
-      { "from": "g1", "to": "g2", "term": 0 }
-    ]
-  }
-}
-```
-
-`type` is one of `SWITCH`, `NOT`, `AND`, `OR`, `XOR`, `NAND`, `NOR`, `XNOR`. `term` is the gate input
-index (0 = top, 1 = bottom); a gate's output is referenced by using its id as `from`. The easiest way to get a
-`solution` is to build it once in the simulator, then copy the JSON out of the saved attempt.
-
-`npm run build` **fails loudly** if a question is malformed (missing answer, marks mismatch, trace row
-length mismatch…). Fix the error it prints and run it again.
-
----
-
-## Commands
-
-```bash
-npm run build     # markdown → HTML for notes, validate every exam, regenerate content/data.js
-npm run test      # headless smoke test: renders every page, plays every exam, checks scoring
-npm run serve     # local web server on :8080
-```
-
-`npm run test` needs `npm install` once (it uses jsdom).
-
----
-
-## How marking works
-
-- **MCQ / numeric / trace** are marked automatically and instantly.
-- **Written answers** are marked by you, with the mark scheme on screen: tick every point you genuinely
-  wrote. This is deliberate — it is the single most effective revision habit for 9618, because the gap
-  between "I knew that" and "I wrote a mark-earning sentence" is where grades are lost.
-- Grades shown on the result screen are a rough 9618-style band (A ≥ 70, B ≥ 60, C ≥ 50, D ≥ 40 in %),
-  **not** official grade boundaries.
-
----
-
-## Hosting the public Study Desk on GitHub Pages
-
-The Pages workflow publishes a separate static build from reviewed public inputs, not the entire repository. It includes the study tools and the browser-only Mark Scheme Reader. See [GitHub Pages setup](docs/github-pages.md) for the one-time source setting, manual release action, and verification steps.
-
----
-
-## Repo layout
-
-```
-index.html  exams.html  exam.html  result.html  notes.html  code.html  progress.html  builder.html
-assets/
-  css/app.css          one stylesheet, dark + light themes, print styles
-  js/store.js          storage, helpers, nav, icons, content loading
-  js/circuit.js        logic-circuit simulator + equivalence checker
-  js/exam.js           exam player, scoring, result/review, exam builder
-  js/app.js            home / exams / notes / pseudocode / progress controllers
-content/
-  index.json           exam catalogue + syllabus map  ← edit when you add an exam
-  exams/*.json         one file per exam, fully marked up
-  notes/paper-1.md     theory notes (markdown → HTML at build time)
-  notes/paper-2.md     pseudocode / programming notes
-  data.js              GENERATED — do not edit
-scripts/
-  build-content.js     markdown → HTML, schema validation, embeds JSON
-  smoke-test.js        jsdom end-to-end test
-docs: README.md · HOW-TO-ADD-EXAMS.md · EXAM-FORMAT.md · SYLLABUS-CHECKLIST.md · PUSH-TO-GITHUB.md
-```
-
----
-
-## Honest limitations
-
-- The class portal is login-protected, so its real questions were never downloadable. The teacher tests here
-  are **reconstructions** built from the exam list in the portal (titles, marks, durations, chapters) and the
-  9618 syllabus — not leaked originals. The Chapter 4 Assessment and Processor Fundamentals papers have wording
-  taken from marked result screens (cropped figures flagged where applicable). Overwrite any question with the exact wording; the
-  platform is designed for that.
-- Everything is client-side, so results do not sync between devices by themselves (use backup/restore).
-- Grade bands are indicative; Cambridge boundaries move every series.
-- Not affiliated with Cambridge Assessment International Education. Cambridge, 9618 and the syllabus
-  content belong to CAIE; this repo is for personal revision only.
-
-MIT licensed — do whatever you like with it.
-
----
-
-## About this repository
-
-This repo originally held a single line before the platform was added, kept here as the project's
-starting point:
-
-> This is where student can learn Computer science from scratch and actually track progress
-
-## Mark Scheme Reader
-
-The new standalone reader has 130 paper references and inline mark-scheme extraction for 72 verified editions. Choose a matching PDF once, then expand **Mark Scheme Answer** under a question. Nothing is uploaded or bundled with the public site. See [Mark Scheme Reader](docs/mark-scheme-reader.md) for build, storage and private library configuration.
+CS9618 Study Desk is not affiliated with Cambridge International Education. Exam materials remain subject to their rights holders’ terms. Do not add official PDFs, private classroom resources, backups, or student data to a public build.

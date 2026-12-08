@@ -1,6 +1,25 @@
 /* Text/table extraction for verified mark-scheme PDFs. No PDF scripting or HTML interpretation. */
 export const maxPdfBytes = 20 * 1024 * 1024;
 
+// Some file providers and older browsers need FileReader. Both paths read
+// the same local bytes and must still pass exact-edition verification.
+export async function readPdfFile(file) {
+  if (!(file instanceof Blob) || !file.size) throw Error('This file is empty. Download the original PDF into Files first.');
+  if (file.size > maxPdfBytes) throw Error('Choose a mark-scheme PDF no larger than 20 MB.');
+  try {
+    if (typeof file.arrayBuffer === 'function') return new Uint8Array(await file.arrayBuffer());
+  } catch { /* Retry with FileReader before reporting an unreadable file. */ }
+  return new Promise((resolve, reject) => {
+    const fail = () => reject(Error('Could not read this file. Save the original PDF to Files and choose that copy.'));
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(new Uint8Array(reader.result));
+      reader.onerror = reader.onabort = fail;
+      reader.readAsArrayBuffer(file);
+    } catch { fail(); }
+  });
+}
+
 export async function checkPdf(data, expected) {
   if (!(data instanceof Uint8Array) || data.length < 5 || data.length > maxPdfBytes ||
       String.fromCharCode(...data.subarray(0,5)) !== '%PDF-') {
@@ -9,7 +28,7 @@ export async function checkPdf(data, expected) {
   if (!globalThis.crypto?.subtle) throw Error('PDF verification needs HTTPS or a localhost copy of the site.');
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
   if (Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('') !== expected.sha256) {
-    throw Error('This file is not the verified mark scheme for this exact paper. Check the sitting, variant and “ms” in the filename.');
+    throw Error('This file is not the verified mark scheme for this exact paper. Select the original download for this sitting and variant, with “ms” rather than “qp” in its name. Renaming or saving a new copy through Print to PDF will not make it match.');
   }
 }
 

@@ -12,34 +12,43 @@
   }).join('')}</div>`;
   CS.initExams=async()=>{
     const exams=await CS.getAllExams(), host=$('examList');
-    const results=CS.results(), draftList=exams.map(e=>({e,d:CS.getDraft(e.id)})).filter(o=>o.d).sort((a,b)=>Date.parse(b.d.startedAt)-Date.parse(a.d.startedAt));
+    const results=CS.results(), drafts=CS.load(CS.KEYS.drafts,{}) || {};
+    const draftList=exams.map(e=>({e,d:drafts[e.id]})).filter(o=>o.d).sort((a,b)=>Date.parse(b.d.startedAt)-Date.parse(a.d.startedAt));
     const unfinished=draftList[0], recent=results.slice().sort((a,b)=>Date.parse(b.finishedAt)-Date.parse(a.finishedAt))[0];
     const params=new URLSearchParams(location.search);
-    const linksOnly=document.documentElement.dataset.edition==='links';
     let limit=10;
     const studioSets=exams.filter(e=>kind(e)==='studio');
     const mock=exams.filter(e=>kind(e)==='mock'), teachers=exams.filter(e=>kind(e)==='teacher'), aiSets=exams.filter(e=>kind(e)==='ai'), aiMocks=exams.filter(e=>kind(e)==='ai-mock');
+    const hasTeacher=mock.length>0 || teachers.length>0;
+    const imported=CS.importedExams();
+    const copied=exams.filter(e=>Object.hasOwn(imported,e.id));
     const aiChapters=aiSets.some(e=>e.id==='as-chapters-1-2-test-2026-09-21')?aiSets.map(e=>e.id==='as-chapters-1-2-test-2026-09-21'?{...e,chapters:[1,2]}:e):aiSets;
     host.innerHTML=`<section class="workspace-surface practice-start" aria-label="Start or continue timed practice"><div><p class="kicker">${unfinished?'PICK UP WHERE YOU LEFT OFF':'START HERE'}</p>
       <h2>${unfinished?esc(unfinished.e.title):'Choose a set that fits your time'}</h2><p>${unfinished?'Your answers and original start time are saved. Opening the draft does not restart the clock.':'Choose a 30-minute-or-less set for today, or open a full paper when you have longer.'}</p>
       <div class="workspace-actions">${unfinished?`<a class="btn btn-primary" href="${examHref(unfinished.e)}">Continue attempt →</a>`:'<a class="btn btn-primary" id="practice-short" href="#exam-catalog">Find a short set →</a>'}${recent?`<a class="btn" href="result.html?attempt=${encodeURIComponent(recent.id)}">Review last attempt</a>`:'<a class="btn" href="past-papers.html">Open an official paper</a>'}</div></div>
       <div class="practice-snapshot"><p class="kicker">ON THIS BROWSER</p><strong>${results.length}<small> submitted</small></strong><span>${draftList.length} ${draftList.length===1?'draft':'drafts'}</span><a href="progress.html#history">See attempt history →</a></div></section>
-      <nav class="workspace-jumps" aria-label="Timed practice sections"><a href="#exam-catalog">All timed sets</a>${linksOnly?'':'<a href="#teacher-quizzes">Teacher quizzes</a><a href="#ai-section">AI practice</a>'}<a href="past-papers.html">Official papers ↗</a></nav>
+      <nav class="workspace-jumps" aria-label="Timed practice sections"><a href="#exam-catalog">All timed sets</a><a href="#local-practice">Copy timed sets and progress</a>${hasTeacher?'<a href="#teacher-quizzes">Teacher quizzes</a>':''}<a href="#ai-section">AI practice</a><a href="past-papers.html">Official papers ↗</a></nav>
+      <section class="workspace-surface practice-start" id="local-practice" aria-labelledby="local-practice-title"><div><p class="kicker">PRIVATE TO THIS BROWSER</p>
+        <h2 id="local-practice-title">${copied.length?'Your copied timed sets':'Bring your timed practice over'}</h2>
+        <p>${copied.length?`${CS.plural(copied.length,'timed set')} copied to this browser. They are included in the catalogue below, not shared with other visitors.`:'In the full Study Desk, open Progress, then Backup / restore → Export backup with timed sets. Restore that file here for your exact Teacher Mock and other private timed sets.'}</p>
+        <div class="workspace-actions"><button class="btn" id="restore-practice" type="button">Restore a backup</button>${hasTeacher?'<a class="btn btn-primary" href="#teacher-quizzes">Open Teacher quizzes →</a>':''}<a href="progress.html#history">Attempt history →</a></div>
+      </div><p class="small workspace-muted">Backups and answers are read on your device. They are not uploaded.</p></section>
+      ${hasTeacher?`<section class="workspace-section" id="teacher-quizzes" aria-labelledby="teacher-title"><div class="workspace-head"><div><p class="kicker">COPIED TO THIS BROWSER</p><h2 id="teacher-title">Teacher quizzes</h2><p>The supplied mock is separate from chapter screenshot reconstructions. Neither is an official Cambridge paper.</p></div></div>
+        ${mock.map(e=>`<article class="card teacher-mock-card"><div><p class="kicker">PAPER 1 · TEACHER MOCK</p><h3><a href="${examHref(e)}">${esc(e.title)}</a></h3><p>Recreated from your supplied PDF. The timer and unconfirmed marks are practice settings, with independent marking after submission.</p><ul aria-label="Mock details"><li>${new Set(e.questions.map(q=>q.number)).size} questions</li><li>${e.totalMarks} practice marks</li><li>${e.durationMin}-minute practice timer</li></ul></div><a class="btn btn-primary" href="${examHref(e)}">${drafts[e.id]?'Resume mock':'Open mock'} →</a></article>`).join('')}
+        <details class="workspace-disclosure"><summary>Chapter quizzes <span>${teachers.length} sets</span></summary><p>Partial reconstructions from teacher result screenshots. Some context is missing and marking is self-assessed.</p>${chapterLinks(teachers,'teacher-chapter-grid')}</details>
+      </section>`:''}
       <section class="workspace-section" id="exam-catalog" aria-labelledby="exam-catalog-title"><div class="workspace-head"><div><p class="kicker">THE CATALOGUE</p><h2 id="exam-catalog-title">Find a timed set</h2><p>Official Cambridge papers are in the archive, not mixed with these quizzes.</p></div><a class="btn btn-ghost" href="builder.html">+ Add a custom exam</a></div>
         <div class="workspace-surface practice-filters"><label for="examSearch">Search<input id="examSearch" type="search" placeholder="Topic, chapter or title"></label>
-          <label for="exam-kind">Source<select id="exam-kind"><option value="all">Any source</option>${Object.entries(names).filter(([k])=>!linksOnly||['studio','custom'].includes(k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+          <label for="exam-kind">Source<select id="exam-kind"><option value="all">Any source</option>${Object.entries(names).filter(([k])=>['studio','ai','ai-mock','custom'].includes(k)||hasTeacher).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
           <label for="exam-paper">Paper<select id="exam-paper"><option value="all">Both papers</option><option value="paper-1">Paper 1</option><option value="paper-2">Paper 2</option></select></label>
           <label for="exam-chapter">Chapter<select id="exam-chapter"><option value="all">Any chapter</option>${labels.map((x,i)=>`<option value="${i+1}">${i+1} · ${esc(x)}</option>`).join('')}</select></label>
           <label for="exam-time">Time available<select id="exam-time"><option value="all">Any length</option><option value="short">Up to 30 minutes</option><option value="long">Over 30 minutes</option></select></label></div>
         <p class="catalog-status workspace-muted small" role="status" id="catalog-count"></p><div id="examGrid"></div><div class="workspace-actions"><button class="btn" id="exam-more" type="button">Show more sets</button><button class="btn btn-ghost" id="exam-clear" type="button">Clear filters</button></div></section>
-      ${linksOnly?'':`<section class="workspace-section" id="teacher-quizzes" aria-labelledby="teacher-title"><div class="workspace-head"><div><p class="kicker">SUPPLIED IN CLASS</p><h2 id="teacher-title">Teacher quizzes</h2><p>The supplied mock is separate from chapter screenshot reconstructions. Neither is an official Cambridge paper.</p></div></div>
-        ${mock.map(e=>`<article class="card teacher-mock-card"><div><p class="kicker">PAPER 1 · TEACHER MOCK</p><h3><a href="${examHref(e)}">${esc(e.title)}</a></h3><p>Recreated from your supplied PDF. The timer and unconfirmed marks are practice settings, with independent marking after submission.</p><ul aria-label="Mock details"><li>${new Set(e.questions.map(q=>q.number)).size} questions</li><li>${e.totalMarks} practice marks</li><li>${e.durationMin}-minute practice timer</li></ul></div><a class="btn btn-primary" href="${examHref(e)}">${CS.getDraft(e.id)?'Resume mock':'Open mock'} →</a></article>`).join('')}
-        <details class="workspace-disclosure"><summary>Chapter quizzes <span>${teachers.length} sets</span></summary><p>Partial reconstructions from teacher result screenshots. Some context is missing and marking is self-assessed.</p>${chapterLinks(teachers,'teacher-chapter-grid')}</details>
-      </section>
       <section class="workspace-section" id="ai-section" aria-labelledby="ai-title"><div class="workspace-head"><div><p class="kicker">ORIGINAL / RECONSTRUCTED PRACTICE</p><h2 id="ai-title">AI practice</h2><p>Extra practice sets and teacher-inspired AI mocks, not teacher papers or predictions of what you will be asked.</p></div></div>
         <details class="workspace-disclosure" id="ai-quizzes"><summary>AI Quiz <span>${aiSets.length} sets</span></summary><p>Short quizzes and class-topic reconstructions. Chapters 7 and 8 also have separately labelled prediction exercises.</p>${chapterLinks(aiChapters)}
         <div class="mixed-practice"><h4>Mixed practice</h4>${aiSets.filter(e=>!e.chapter&&e.id!=='as-chapters-1-2-test-2026-09-21').map(e=>`<a href="${examHref(e)}">${esc(e.title)} →</a>`).join('')}</div></details>
-        <details class="workspace-disclosure" id="ai-mocks"><summary>AI Mock <span>${aiMocks.length} sets</span></summary><p>Generated mocks inspired by the topics of available teacher quizzes. Written answers are self-marked.</p>${chapterLinks(aiMocks)}</details></section>`}`;
+        <details class="workspace-disclosure" id="ai-mocks"><summary>AI Mock <span>${aiMocks.length} sets</span></summary><p>Generated mocks inspired by the topics of available teacher quizzes. Written answers are self-marked.</p>${chapterLinks(aiMocks)}</details></section>`;
+    $('restore-practice').onclick=()=>CS.openBackup();
     const selects=['exam-kind','exam-paper','exam-chapter','exam-time'];
     for(const name of selects){const el=$(name), value=params.get(name.replace('exam-',''));if([...el.options].some(o=>o.value===value))el.value=value;}
     function render(){
@@ -52,7 +61,7 @@
       $('catalog-count').textContent=`${items.length} ${items.length===1?'set':'sets'}${items.length>limit?` · showing ${limit}`:''}`;
       $('exam-more').hidden=items.length<=limit;
       $('examGrid').innerHTML=items.length?items.slice(0,limit).map(e=>{
-        const attempts=results.filter(r=>r.examId===e.id), best=attempts.length?Math.max(...attempts.map(r=>CS.pct(r.marks,r.total))):null, draft=CS.getDraft(e.id);
+        const attempts=results.filter(r=>r.examId===e.id), best=attempts.length?Math.max(...attempts.map(r=>CS.pct(r.marks,r.total))):null, draft=drafts[e.id];
         return `<article class="practice-row"><div><span class="origin-pill ${kind(e)}">${names[kind(e)]}</span><h3><a href="${examHref(e)}">${esc(e.title)}</a></h3><p>${paperName(e)}${e.chapter?` · Chapter ${esc(e.chapter)}`:''} · ${esc(e.durationMin)} min · ${esc(e.totalMarks)} marks${e.status==='closed'?' · open here':''}</p></div>
           <div class="practice-row-actions">${best!=null?`<small>Best ${best}% · ${attempts.length} ${attempts.length===1?'attempt':'attempts'}</small>`:''}<a class="btn btn-sm ${draft?'btn-primary':''}" href="${examHref(e)}">${draft?'Resume':best!=null?'Retake':'Open'} →<span class="sr-only"> ${esc(e.title)}</span></a></div></article>`;
       }).join(''):'<div class="workspace-surface"><h3>No sets match these filters</h3><p>Try a wider search, or clear the filters below.</p></div>';

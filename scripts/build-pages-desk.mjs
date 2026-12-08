@@ -86,9 +86,26 @@ await write(js('studio/lessons'),data('StudioLessons',tracks));
 await write(js('calendar-weeks'),data('StudyWeeks',weeks));
 await write(js('logic-examples'),data('LogicExamples',[]));
 await write(js('paper-coverage'),data('PaperCoverage',{walkthroughs:[...worked.keys()],sourceGuides:Object.keys(locators)}));
-const ids = ['studio-foundations-theory','studio-foundations-programming'];
-const examples = await Promise.all(ids.map(id=>json(`practice/${id}`)));
-if (examples.some((e,i)=>e.id!==ids[i] || e.provenance!=='studio-original' || !e.questions.length)) throw Error('Unexpected public practice source.');
+// Reuse reviewed originals by exact source fingerprint. Never enumerate the
+// private catalogue or publish an exam merely because it has an AI label.
+const manifest = await json('practice-catalogue');
+const examples = [];
+const practiceIds = new Set();
+for (const [group,base] of [['studio',new URL('data/practice/',source)],['generated',new URL('../content/exams/',import.meta.url)]]) {
+  for (const [id,hash] of Object.entries(manifest[group])) {
+    if (!/^[a-z0-9-]+$/.test(id) || practiceIds.has(id)) throw Error(`Invalid public practice key: ${id}`);
+    const file = new URL(`${id}.json`,base);
+    if (!(await lstat(file)).isFile()) throw Error(`Expected a regular practice file: ${id}`);
+    const bytes = await readFile(file);
+    if (createHash('sha256').update(bytes).digest('hex')!==hash) throw Error(`Review the changed public practice source: ${id}`);
+    const exam = JSON.parse(bytes);
+    const provenance = exam.provenance || 'ai-original-legacy';
+    const allowed = group==='studio' ? ['studio-original'] : ['ai-original-legacy','ai-original-chapter-quiz','ai-teacher-inspired-mock','ai-prediction-practice'];
+    if (exam.id!==id || exam.origin!=='ai' || !allowed.includes(provenance) || !exam.questions?.length) throw Error(`Unexpected public practice source: ${id}`);
+    practiceIds.add(id);
+    examples.push({...exam,provenance});
+  }
+}
 const exams = Object.fromEntries(examples.map(e=>[e.id,e]));
 const paperNotes = [1,2].map(paper=>{
   const sub = plan.filter(t=>t.paper===paper);

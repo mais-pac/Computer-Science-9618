@@ -1,4 +1,4 @@
-import { checkPdf, maxPdfBytes, readPage, readQuestion } from './mark-scheme-core.mjs';
+import { checkPdf, readPage, readPdfFile, readQuestion } from './mark-scheme-core.mjs';
 
 const picker = document.querySelector('[data-scheme-picker]');
 if (picker) start(picker);
@@ -72,7 +72,9 @@ function start(picker) {
   async function openPdf(bytes) {
     const expected = await getAtlas();
     await checkPdf(bytes, expected);
-    const engine = await import(new URL('pdf.min.mjs',runtime).href);
+    const engine = await import(new URL('pdf.min.mjs',runtime).href).catch(() => {
+      throw Error('The PDF reader could not start. Reload this page in a Safari or browser tab and try again.');
+    });
     engine.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs',runtime).href;
     const task = engine.getDocument({ data:bytes, stopAtErrors:true, isEvalSupported:false, enableXfa:false,
       cMapUrl:new URL('cmaps/',runtime).href, cMapPacked:true, standardFontDataUrl:new URL('standard_fonts/',runtime).href,
@@ -132,10 +134,7 @@ function start(picker) {
   }
 
   function useFile(file, kind) {
-    return usePdf(async () => {
-      if (file.size > maxPdfBytes) throw Error('Choose a mark-scheme PDF no larger than 20 MB.');
-      return new Uint8Array(await file.arrayBuffer());
-    }, file, kind);
+    return usePdf(() => readPdfFile(file), file, kind);
   }
 
   const restoreGeneration = generation;
@@ -263,8 +262,10 @@ function start(picker) {
   });
   choose.addEventListener('change',() => {
     const file = choose.files[0];
-    choose.value = '';
-    if (file) void useFile(file,'chosen');
+    if (file) void useFile(file,'chosen').finally(() => {
+      // Keep iOS's selected file alive while reading. Do not clear a newer choice.
+      if (choose.files[0] === file) choose.value = '';
+    });
   });
   remember.addEventListener('change',async () => {
     if (!selected && remember.checked) return;

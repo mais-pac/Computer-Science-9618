@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { checkPdf, readPage, readQuestion } from '../assets/js/mark-scheme-core.mjs';
+import { JSDOM } from 'jsdom';
+import { checkPdf, readPage, readPdfFile, readQuestion } from '../assets/js/mark-scheme-core.mjs';
 import { createServer } from '../server.mjs';
 import markup from './mark-scheme-markup.js';
 const { locators,schemeDisclosure,schemeFilename } = markup;
@@ -33,6 +34,29 @@ function examplePdf() {
   file += `xref\n0 7\n0000000000 65535 f \n${at.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new Uint8Array(Buffer.from(file));
 }
+
+test('reads a device-selected File even when arrayBuffer is missing or fails', async () => {
+  const dom = new JSDOM('');
+  const globals = { Blob: globalThis.Blob, FileReader: globalThis.FileReader };
+  const bytes = examplePdf(), expected = { sha256: digest(bytes) };
+  try {
+    globalThis.Blob = dom.window.Blob;
+    globalThis.FileReader = dom.window.FileReader;
+    const old = new dom.window.File([bytes], 'original.pdf', { type: 'application/pdf' });
+    assert.equal(typeof old.arrayBuffer, 'undefined');
+    await checkPdf(await readPdfFile(old), expected);
+    const provider = new dom.window.File([bytes], 'downloaded.pdf');
+    provider.arrayBuffer = async () => { throw Error('Synthetic provider failure'); };
+    await checkPdf(await readPdfFile(provider), expected);
+    const different = new dom.window.File(['%PDF-1.7\nwrong bytes'], 'original.pdf');
+    await assert.rejects(async () => checkPdf(await readPdfFile(different), expected), /not the verified mark scheme/);
+    await assert.rejects(readPdfFile(new dom.window.File([], 'not-downloaded.pdf')), /file is empty/);
+  } finally {
+    globalThis.Blob = globals.Blob;
+    if (globals.FileReader === undefined) delete globalThis.FileReader; else globalThis.FileReader = globals.FileReader;
+    dom.window.close();
+  }
+});
 
 test('checks the precise PDF digest and extracts only the requested answer and guidance',async () => {
   const pdf = examplePdf();

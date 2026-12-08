@@ -14,9 +14,14 @@ window.CS = window.CS || {};
     custom: 'cs9618.custom.v1',     // user-added questions / exams (local)
     bookmarks: 'cs9618.bookmarks.v1',// flagged questions
     calendar: 'cs9618.calendar.v1',
-    studio: 'cs9618.studio.v1'
+    studio: 'cs9618.studio.v1',
+    timedSets: 'cs9618.timed-sets.v1' // privately copied catalogue entries, never uploaded
   };
 
+  const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const obj = v => record(v) ? v : {};
+  const key = k => typeof k === 'string' && /^[a-z\d_.:-]{1,128}$/i.test(k) && !Object.hasOwn(Object.prototype,k) && k!== 'prototype';
+  const builtIn = () => window.CS_EMBEDDED?.exams || {};
   CS.KEYS = KEYS;
 
   const read = (k, fallback) => {
@@ -35,7 +40,7 @@ window.CS = window.CS || {};
 
   /* ---------- prefs ---------- */
   const DEFAULT_PREFS = { theme: 'light', defaultMode: 'exam', shuffleQuestions: false, showTimer: true, instantFeedback: false };
-  CS.prefs = () => Object.assign({}, DEFAULT_PREFS, read(KEYS.prefs, {}));
+  CS.prefs = () => ({...DEFAULT_PREFS,...obj(read(KEYS.prefs, {}))});
   CS.setPref = (k, v) => { const p = CS.prefs(); p[k] = v; write(KEYS.prefs, p); };
 
   /* ---------- ids ---------- */
@@ -178,31 +183,23 @@ window.CS = window.CS || {};
     return CS.state.index;
   };
 
+  CS.importedExams = () => obj(read(KEYS.timedSets, {}));
   CS.getExam = async function (id) {
-    if (CS.state.exams[id]) return CS.state.exams[id];
-    const custom = read(KEYS.custom, {});
-    if (custom[id]) { CS.state.exams[id] = custom[id]; return custom[id]; }
-    const emb = (window.CS_EMBEDDED && window.CS_EMBEDDED.exams) || {};
-    if (emb[id]) { CS.state.exams[id] = emb[id]; return emb[id]; }
-    // fallback: fetch (works when served over http)
-    try {
-      const res = await fetch('content/exams/' + id + '.json', { cache: 'no-store' });
-      if (res.ok) { const j = await res.json(); CS.state.exams[id] = j; return j; }
-    } catch (e) { /* offline */ }
+    if (!key(id)) return null;
+    for (const set of [builtIn(), CS.importedExams(), CS.customExams()]) {
+      if (Object.hasOwn(set,id)) return set[id];
+    }
     return null;
   };
 
   CS.getAllExams = async function () {
-    const idx = await CS.loadIndex();
-    const out = [];
-    for (const e of idx.exams) {
-      const full = await CS.getExam(e.id);
-      if (full) out.push(full);
-    }
-    // local custom exams
-    const custom = read(KEYS.custom, {});
-    Object.values(custom).forEach((e) => out.push(e));
-    return out;
+    await CS.loadIndex();
+    const published = builtIn();
+    const copied = CS.importedExams();
+    const custom = CS.customExams();
+    return [...Object.values(published),
+      ...Object.values(copied).filter(e=>!Object.hasOwn(published,e.id)),
+      ...Object.values(custom).filter(e=>!Object.hasOwn(published,e.id) && !Object.hasOwn(copied,e.id))];
   };
 
   CS.getNotesIndex = function () {
@@ -226,8 +223,10 @@ window.CS = window.CS || {};
   CS.results = () => read(KEYS.results, []);
   CS.addResult = (r) => {
     const all = read(KEYS.results, []);
-    all.push(r);
-    write(KEYS.results, all);
+    const existing = all.findIndex(item=>item.id===r.id);
+    if (existing<0) all.push(r);
+    else all[existing]=r;
+    if (!write(KEYS.results, all)) return null;
     CS.renderChrome && CS.renderChrome();
     return r;
   };
@@ -274,11 +273,13 @@ window.CS = window.CS || {};
   CS.isBookmarked = (key) => read(KEYS.bookmarks, []).includes(key);
 
   /* ---------- custom content ---------- */
-  CS.customExams = () => read(KEYS.custom, {});
+  CS.customExams = () => obj(read(KEYS.custom, {}));
   CS.saveCustomExam = (exam) => {
-    const c = read(KEYS.custom, {});
+    validateExam(exam);
+    if (Object.hasOwn(builtIn(),exam.id) || Object.hasOwn(CS.importedExams(),exam.id)) throw Error('Use a different ID for your custom exam.');
+    const c = CS.customExams();
     c[exam.id] = exam;
-    write(KEYS.custom, c);
+    if (!write(KEYS.custom, c)) throw Error('This browser could not save the exam.');
   };
   CS.deleteCustomExam = (id) => {
     const c = read(KEYS.custom, {});
@@ -298,39 +299,146 @@ window.CS = window.CS || {};
     prefs: CS.prefs(),
     drafts: read(KEYS.drafts, {}),
     calendar: read(KEYS.calendar, {}),
-    studio: read(KEYS.studio, {})
+    studio: read(KEYS.studio, {}),
+    timedSets: Object.values(CS.importedExams())
   });
-  CS.importAll = (data, mode) => {
-    if (!data || data.app !== 'cs9618-topical-quiz') throw new Error('Not a CS9618 backup file');
-    if (mode === 'replace') {
-      write(KEYS.results, data.results || []);
-      write(KEYS.notes, data.notes || {});
-      write(KEYS.bookmarks, data.bookmarks || []);
-      write(KEYS.custom, data.custom || {});
-      write(KEYS.prefs, data.prefs || {});
-    } else {
-      const byKey = new Map(CS.results().map((r) => [r.id, r]));
-      (data.results || []).forEach((r) => byKey.set(r.id, r));
-      write(KEYS.results, Array.from(byKey.values()));
-      write(KEYS.notes, Object.assign({}, data.notes || {}, CS.noteProgress()));
-      write(KEYS.bookmarks, Array.from(new Set(CS.bookmarks().concat(data.bookmarks || []))));
-      write(KEYS.custom, Object.assign({}, data.custom || {}, CS.customExams()));
-    }
-    // Version 1 backups do not contain study-tool keys. Don't erase newer work on import.
-    const obj = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    for (const name of ['drafts','calendar','studio']) {
-      if (!Object.hasOwn(data,name) || !data[name] || typeof data[name] !== 'object' || Array.isArray(data[name])) continue;
-      const local=obj(read(KEYS[name],{})), incoming=obj(data[name]);
-      let merged=incoming;
-      if(mode!=='replace'){
-        if(name==='drafts')merged={...incoming,...local};
-        if(name==='calendar')merged={done:{...obj(incoming.done),...obj(local.done)}};
-        if(name==='studio')merged={passed:{...obj(incoming.passed),...obj(local.passed)},drafts:{...obj(incoming.drafts),...obj(local.drafts)},last:local.last||incoming.last};
+
+  const list = (v,max) => Array.isArray(v) && v.length<=max;
+  const string = v => typeof v==='string';
+  const scalar = v => v==null || string(v) || Number.isFinite(v);
+  const date = v => string(v) && Number.isFinite(Date.parse(v));
+  const marks = v => Number.isFinite(v) && v>=0 && v<=10000;
+  const dictOf = (v,valid,max=250) => record(v) && Object.keys(v).length<=max && Object.entries(v).every(([k,value])=>key(k) && valid(value));
+  const row = v => list(v,60) && v.every(scalar);
+  const grid = v => list(v,250) && v.every(r=>r==null || row(r));
+  const graph = v => record(v) && list(v.parts,100) && v.parts.every(p=>record(p) && key(p.id) && /^[A-Z]+$/.test(p.type) && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.label==null || string(p.label))) &&
+    list(v.wires,300) && v.wires.every(w=>record(w) && key(w.from) && key(w.to) && Number.isInteger(w.term));
+  const ticks = v => list(v,100) && v.every(t=>t==null || typeof t==='boolean');
+  const answer = v => scalar(v) || row(v) || grid(v) || graph(v) || (record(v) && ticks(v.ticks));
+  const ids = v => list(v,250) && v.every(key) && new Set(v).size===v.length;
+  const validWork = v => (v.answers==null || dictOf(v.answers,answer)) &&
+    (v.tableAnswers==null || dictOf(v.tableAnswers,grid)) && (v.fullscreenExits==null || (list(v.fullscreenExits,10000) && v.fullscreenExits.every(date)));
+  const validResult = r => record(r) && key(r.id) && key(r.examId) && marks(r.marks) && marks(r.total) &&
+    (r.examTitle==null || string(r.examTitle)) && (r.finishedAt==null || date(r.finishedAt)) && (r.paper==null || string(r.paper)) &&
+    (r.durationUsedSec==null || (Number.isFinite(r.durationUsedSec) && r.durationUsedSec>=0)) &&
+    (r.order==null || ids(r.order)) && (r.ticks==null || dictOf(r.ticks,ticks)) && validWork(r);
+  function validateExam(exam) {
+    const bad = () => { throw Error('A timed set in this file has invalid questions, marks or settings.'); };
+    if (!record(exam) || !key(exam.id) || !string(exam.title) || !exam.title.trim() ||
+        !Number.isInteger(exam.durationMin) || exam.durationMin<1 || exam.durationMin>360 || !list(exam.questions,250) || !exam.questions.length ||
+        (exam.chapter!=null && !Number.isInteger(exam.chapter)) ||
+        (exam.topics!=null && (!list(exam.topics,50) || !exam.topics.every(key))) ||
+        (exam.chapters!=null && (!list(exam.chapters,20) || !exam.chapters.every(Number.isInteger))) ||
+        !['description','instructions','examDate','origin','paper','provenance','sourceNote'].every(k=>exam[k]==null || string(exam[k]))) bad();
+    let total=0, page=0;
+    const questionIds=new Set();
+    for (const q of exam.questions) {
+      if (!record(q) || !key(q.id) || questionIds.has(q.id) || !marks(q.marks) || !string(q.text) ||
+          !['number','part','section','context','explanation','sourceNote','unit'].every(k=>scalar(q[k])) ||
+          (q.topic!=null && !key(q.topic))) bad();
+      questionIds.add(q.id); total+=q.marks;
+      if (exam.provenance==='teacher-mock-pdf') {
+        if (exam.origin!=='teacher' || !Number.isInteger(q.number) || q.number<Math.max(page,1) || q.number>page+1) bad();
+        page=q.number;
       }
-      if(!write(KEYS[name],merged))throw new Error('Browser storage is full. Some items could not be restored.');
+      if (q.type==='mcq') {
+        if (!list(q.options,26) || !q.options.every(o=>record(o) && key(o.id) && typeof o.text==='string') || !q.options.some(o=>o.id===q.answer)) bad();
+      } else if (q.type==='trace') {
+        if (!list(q.columns,60) || !q.columns.length || !q.columns.every(scalar) || !grid(q.answer) || !q.answer.length ||
+            !q.answer.every(r=>Array.isArray(r) && r.length===q.columns.length) || (q.given!=null && (!grid(q.given) || q.given.length!==q.answer.length)) ||
+            (q.choices!=null && (!list(q.choices,60) || !q.choices.every(c=>typeof c==='string')))) bad();
+      } else if (q.type==='numeric') {
+        if (!Number.isFinite(q.answer) || (q.tolerance!=null && (!Number.isFinite(q.tolerance) || q.tolerance<0))) bad();
+      } else if (q.type==='text' || q.type==='circuit') {
+        if (!list(q.answer,100) || !q.answer.every(p=>record(p) && string(p.text) && marks(p.marks))) bad();
+        if (q.solution!=null && !graph(q.solution)) bad();
+        if (q.responseFields!=null && (!list(q.responseFields,60) || !q.responseFields.every(f=>record(f) && typeof f.label==='string' && ['line','multiline'].includes(f.kind)))) bad();
+        if (q.table!=null && (!list(q.table.columns,60) || !q.table.columns.every(scalar) || !grid(q.table.rows) || !q.table.rows.every(Array.isArray))) bad();
+      } else bad();
     }
-    CS.state.exams={};
+    if (exam.totalMarks!==total) bad();
+    return exam;
+  }
+
+  CS.readBackup = async file => {
+    if (!file.size || file.size>8*1024*1024) throw Error('Choose a non-empty backup no larger than 8 MB.');
+    let text;
+    try { if (typeof file.text==='function') text=await file.text(); } catch (_) { /* fallback for file providers */ }
+    if (typeof text!=='string') text=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=reader.onabort=()=>reject(Error('This file could not be read. Save it to Files and select it again.'));
+      reader.readAsText(file);
+    });
+    try { return JSON.parse(text); } catch (_) { throw Error('Choose a CS9618 JSON backup.'); }
+  };
+
+  CS.importAll = (data, mode) => {
+    if (!record(data) || data.app !== 'cs9618-topical-quiz' || (data.version!=null && ![1,2].includes(data.version))) throw Error('Choose a CS9618 backup file.');
+    const replace=mode==='replace';
+    for (const name of ['notes','custom','prefs','drafts','calendar','studio']) {
+      if (data[name]!=null && !record(data[name])) throw Error('The backup is incomplete or invalid.');
+    }
+    if (data.results!=null && (!list(data.results,10000) || !data.results.every(validResult))) throw Error('The backup contains an invalid attempt.');
+    if (data.bookmarks!=null && (!list(data.bookmarks,10000) || !data.bookmarks.every(string))) throw Error('The backup contains an invalid bookmark.');
+    if (data.timedSets!=null && !list(data.timedSets,250)) throw Error('The copied timed sets could not be read.');
+    for (const [id,draft] of Object.entries(obj(data.drafts))) {
+      if (!record(draft) || !key(id) || draft.examId!==id || !key(draft.id) || !date(draft.startedAt) || !Number.isFinite(draft.endsAt) ||
+          draft.endsAt<Date.parse(draft.startedAt) || draft.endsAt>Date.parse(draft.startedAt)+360*60000 ||
+          !ids(draft.order) || !Number.isInteger(draft.index) || draft.index<0 || draft.index>=draft.order.length ||
+          !ids(draft.flags) || !draft.flags.every(id=>draft.order.includes(id)) || !record(draft.answers) || !validWork(draft)) throw Error('The backup contains an invalid timed draft.');
+    }
+    const copied=new Map(Object.entries(replace?{}:CS.importedExams()));
+    const before=copied.size;
+    const destinationCustom=replace?{}:CS.customExams();
+    const newSets = new Set();
+    for (const set of data.timedSets || []) {
+      validateExam(set);
+      if (newSets.has(set.id)) throw Error('The backup lists a timed set more than once.');
+      newSets.add(set.id);
+      if (!Object.hasOwn(builtIn(),set.id) && !Object.hasOwn(destinationCustom,set.id) && !copied.has(set.id)) copied.set(set.id,set);
+    }
+    for (const [id,exam] of Object.entries(obj(data.custom))) {
+      validateExam(exam);
+      if (id!==exam.id) throw Error('A custom exam ID does not match its backup entry.');
+    }
+    const results = new Map((replace?[]:CS.results()).map(r=>[r.id,r]));
+    const attemptsBefore=results.size;
+    for (const r of data.results || []) if (!results.has(r.id)) results.set(r.id,r);
+    const drafts = replace?{}:obj(read(KEYS.drafts,{}));
+    const newDrafts = Object.fromEntries(Object.entries(obj(data.drafts)).filter(([id,d])=>!Object.hasOwn(drafts,id) && !results.has(d.id)));
+    const merged={
+      results: Array.from(results.values()),
+      notes: {...obj(data.notes),...(replace?{}:CS.noteProgress())},
+      bookmarks: Array.from(new Set([...(replace?[]:CS.bookmarks()),...(data.bookmarks||[])])),
+      custom: {...obj(data.custom),...destinationCustom}
+    };
+    if (data.timedSets!=null || replace) merged.timedSets=Object.fromEntries(copied);
+    if (data.drafts!=null) merged.drafts={...newDrafts,...drafts};
+    if (data.prefs!=null && replace) merged.prefs=data.prefs;
+    if (data.calendar!=null) merged.calendar=replace ? data.calendar : {done:{...obj(data.calendar.done),...obj(read(KEYS.calendar,{}).done)}};
+    if (data.studio!=null) {
+      const current=replace ? {} : obj(read(KEYS.studio,{}));
+      merged.studio={passed:{...obj(data.studio.passed),...obj(current.passed)},drafts:{...obj(data.studio.drafts),...obj(current.drafts)},last:current.last||data.studio.last};
+    }
+    // Validate the whole file first. If storage rejects the merge, restore each
+    // key already written, in reverse order, so existing attempts aren't lost.
+    const rollback=[];
+    try {
+      for (const [name,value] of Object.entries(merged)) {
+        const k=KEYS[name], previous=localStorage.getItem(k), next=JSON.stringify(value);
+        if (previous===next) continue;
+        localStorage.setItem(k,next);
+        rollback.push([k,previous]);
+      }
+    } catch (_) {
+      for (const [k,previous] of rollback.reverse()) {
+        try { if (previous===null) localStorage.removeItem(k); else localStorage.setItem(k,previous); } catch (_) { /* browser may block storage */ }
+      }
+      throw Error('This browser could not restore the backup. Keep your file and try with browser storage enabled and enough free space.');
+    }
     CS.renderChrome && CS.renderChrome();
+    return {attempts:results.size-attemptsBefore,drafts:Object.keys(newDrafts).length,timedSets:copied.size-before};
   };
   CS.resetAll = () => {
     Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
