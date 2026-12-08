@@ -525,3 +525,14 @@ table.trace td.bad { background: rgba(255, 126, 119, .15); }
 .qhead .qnum { margin:0; }
 .qhead .flag-on { color:var(--primary); border-color:var(--primary); }
 .exam-group h2 { scroll-margin-top:0; }
+
+/* Static navigation remains visible on a slow connection and without JavaScript. */
+body:not(.nav-measured) { padding-top:0; }
+#nav:not([data-enhanced]) { position:relative; }
+#nav [hidden] { display:none !important; }
+#nav:not([data-enhanced]) .nav-inner { flex-wrap:wrap; }
+@media (max-width:1040px) {
+  #nav:not([data-enhanced]) .nav-links { position:static; display:flex; flex-wrap:wrap; overflow:visible;
+    max-height:none; width:100%; margin:0; padding:0; border:0; box-shadow:none; background:transparent; }
+  #nav:not([data-enhanced]) .nav-more[open] { flex-basis:100%; }
+}

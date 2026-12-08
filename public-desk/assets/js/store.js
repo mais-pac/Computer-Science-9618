@@ -353,61 +353,47 @@ window.CS = window.CS || {};
   systemTheme?.addEventListener?.('change', CS.applyTheme);
   window.addEventListener('storage', event => { if (!event.key || event.key === KEYS.prefs) CS.applyTheme(); });
 
-  /* ---------- top nav (injected) ---------- */
+  /* The static shell already contains the links. This only adds controls. */
   CS.renderChrome = function () {
     const host = document.getElementById('nav');
     if (!host) return;
-    const path = location.pathname.split('/').pop() || 'index.html';
-    const nested = document.body.dataset.page === 'paper-detail';
-    const route = path.replace(/\.html$/, '');
-    const plan = 'study-plan';
-    const active = nested ? 'past-papers' : route === 'study-plan' ? plan : route;
-    const base = nested ? '../' : '';
-    const main = [
-      ['index', 'Home'], [plan, 'AS roadmap'], ['past-papers', 'Past papers'], ['questions', 'Question bank'], ['analysis', 'Analysis']
-    ];
-    const more = [['calendar-plan', 'Calendar plan'], ['coding-studio', 'Coding Studio'], ['exams', 'Timed practice'], ['progress', 'Progress'], ['pseudocode', 'Pseudocode lab'], ['logic-gates', 'Logic Gate Lab'],
-      ['notes', 'Revision notes'], ['builder', 'Exam builder']];
-    const link = ([slug, label]) => `<a href="${base}${slug}.html"${active === slug ? ` class="on" aria-current="${nested ? 'location' : 'page'}"` : ''}>${label}</a>`;
-    host.innerHTML = `
-      ${document.getElementById('main-content') ? '<a class="skip-link" href="#main-content">Skip to content</a>' : ''}
-      <div class="nav-inner">
-        <a class="brand" href="${base}index.html" aria-label="CS9618 home">
-          <img class="brand-mark" src="${base}assets/img/study-mark.svg" alt="" width="33" height="33">
-          <span class="brand-text">CS9618 <em>Study Desk</em></span>
-        </a>
-        <button class="nav-menu icon-btn" type="button" aria-label="Site menu" aria-expanded="false" aria-controls="site-links">${CS.icon('menu')}</button>
-        <nav class="nav-links" id="site-links" aria-label="Main navigation">
-          ${main.map(link).join('')}
-          <details class="nav-more"><summary${more.some(([slug]) => slug === active) ? ' class="on"' : ''}>Study tools</summary><div>${more.map(link).join('')}</div></details>
-        </nav>
-        <div class="nav-right">
-          <label class="nav-theme" title="Colour theme">${CS.icon('sun')}
-            <select id="theme-select" aria-label="Colour theme">
-              <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-            </select>
-          </label>
-          <button class="icon-btn" id="nav-backup" title="Backup / restore" aria-label="Backup">${CS.icon('download')}</button>
-        </div>
-      </div>`;
+    if (host.hasAttribute('data-enhanced')) {
+      CS.applyTheme();
+      CS.syncNavHeight();
+      return;
+    }
     const theme = host.querySelector('#theme-select');
+    const menu = host.querySelector('.nav-menu');
+    const more = host.querySelector('.nav-more');
+    const backup = host.querySelector('#nav-backup');
+    if (!theme || !menu || !more || !backup) return;
     theme.onchange = () => {
       if (!themeModes.includes(theme.value)) return;
       CS.setPref('theme', theme.value);
       CS.applyTheme();
     };
-    const menu = host.querySelector('.nav-menu');
     const expanded = () => menu.getAttribute('aria-expanded') === 'true';
-    const setMenu = open => menu.setAttribute('aria-expanded', String(open));
-    menu.onclick = () => setMenu(!expanded());
-    const moreMenu = host.querySelector('.nav-more');
-    host.onkeydown = event => {
-      if (event.key !== 'Escape') return;
-      if (moreMenu.open && moreMenu.contains(document.activeElement)) { moreMenu.open = false; moreMenu.querySelector('summary').focus(); }
-      else if (expanded()) { setMenu(false); menu.focus(); }
+    const close = () => {
+      menu.setAttribute('aria-expanded', 'false');
+      more.open = false;
     };
-    host.onfocusout = event => { if (event.relatedTarget && !host.contains(event.relatedTarget)) { setMenu(false); moreMenu.open = false; } };
-    host.querySelector('#nav-backup').onclick = () => CS.openBackup();
+    menu.onclick = () => expanded() ? close() : menu.setAttribute('aria-expanded', 'true');
+    host.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (more.open && more.contains(document.activeElement)) {
+        more.open = false;
+        more.querySelector('summary').focus();
+      } else if (expanded()) {
+        close();
+        menu.focus();
+      }
+    });
+    host.addEventListener('focusout', event => { if (event.relatedTarget && !host.contains(event.relatedTarget)) close(); });
+    document.addEventListener('pointerdown', event => { if (!host.contains(event.target)) close(); });
+    backup.onclick = () => CS.openBackup();
+    menu.hidden = false;
+    host.querySelector('.nav-right').hidden = false;
+    host.setAttribute('data-enhanced','');
     CS.applyTheme();
     CS.syncNavHeight();
   };

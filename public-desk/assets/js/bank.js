@@ -75,7 +75,7 @@
     const topic = row.topics[0], id = esc(row.id);
     let content;
     if (row.source === 'cambridge') {
-      content = `<p>Find <strong>Question ${row.qn}</strong> in the exact paper. The question text is not reproduced here.</p><div class="desk-actions">${row.variants.map(([component,slug])=>`<a class="desk-btn" href="papers/${slug}.html#q${row.qn}">Reference · ${component} →</a>`).join('')}</div>`;
+      content = `<p>Find <strong>Question ${row.qn}</strong> in the exact paper. Try it first, then open its independent worked solution.</p><div class="desk-actions">${row.variants.map(([component,slug])=>`<a class="desk-btn" href="papers/${slug}.html#q${row.qn}">Worked solution · ${component} →</a>`).join('')}</div>`;
     } else {
       const q = row.q;
       content = `<div class="bank-question">${prompt(q)}</div>
