@@ -16,7 +16,7 @@ npm run build:public-reader    # build/public-reader
 npm run test:mark-schemes      # synthetic PDF, locator and public artifact tests
 ```
 
-Serve the output on HTTPS or localhost. The embedded PDF.js runtime and worker are staged from the pinned npm dependency (Apache 2.0 notice included). The layout metadata consists of paper codes, marks, PDF hashes, page ranges and table coordinates, not the answer text. The public build does not read any source PDFs or the private review build. GitHub Pages deployment is a separate manual step after publication review.
+Serve the output on HTTPS or localhost. The embedded PDF.js runtime and worker are staged from the pinned npm dependency (Apache 2.0 notice included). The layout metadata consists of paper codes, marks, PDF hashes, page ranges and table coordinates, not the answer text. The public build does not read any source PDFs or the private review build. The standard hosted site build stages this reader under `/mark-schemes/` and links it from Past Papers. The standalone GitHub Pages deployment is a separate manual step after publication review.
 
 ## Authorized private library
 

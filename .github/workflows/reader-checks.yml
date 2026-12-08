@@ -17,4 +17,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Verify the reader is staged in the existing site
+        run: |
+          npm run build
+          test -f build/worker-site/mark-schemes/index.html
       - run: npm run test:mark-schemes

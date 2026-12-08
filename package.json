@@ -2,9 +2,9 @@
   "name": "cs9618-topical-quiz",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal Cambridge 9618 AS Level topical exam platform: every class test, AI mocks, concise notes and pseudocode drills — offline, no login.",
+  "description": "Personal Cambridge 9618 AS Level topical exam platform: every class test, AI mocks, concise notes and pseudocode drills \u2014 offline, no login.",
   "scripts": {
-    "build": "node scripts/build-content.js && node scripts/build-private-site.mjs",
+    "build": "node scripts/build-content.js && node scripts/build-private-site.mjs && node scripts/build-public-reader.mjs --worker",
     "test": "node scripts/smoke-test.js",
     "serve": "python3 -m http.server 8080",
     "start": "python3 -m http.server 8080",

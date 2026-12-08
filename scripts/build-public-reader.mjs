@@ -6,7 +6,7 @@ import { stageMarkSchemeRuntime } from './stage-mark-scheme-runtime.mjs';
 const require = createRequire(import.meta.url);
 const { entries, papers } = require('../assets/js/paper-catalog.js');
 const { cambridgePapers, locators, schemePicker, schemeDisclosure } = require('./mark-scheme-markup.js');
-const out = 'build/public-reader';
+const out = process.argv.includes('--worker') ? 'build/worker-site/mark-schemes' : 'build/public-reader';
 const hub = 'https://schoolsupporthub.cambridgeinternational.org/';
 const esc = s => String(s).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sources = `<nav class="reader-links" aria-label="Original resources"><a href="${cambridgePapers}" target="_blank" rel="noopener noreferrer">Cambridge past papers ↗</a><a href="${hub}" target="_blank" rel="noopener noreferrer">School Support Hub ↗</a></nav>`;
