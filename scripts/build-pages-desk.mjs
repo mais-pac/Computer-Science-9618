@@ -36,12 +36,16 @@ for (const file of ['assets/css/mark-scheme.css','assets/js/mark-scheme-core.mjs
 await stageMarkSchemeRuntime(out);
 
 const assets = [
-  ...['app','bank','desk','logic-lab','past-papers','pseudocode','study-home','study-plan','studio','workspace'].map(n=>asset(`css/${n}.css`)),
-  ...['store','app','bank','calendar-core','calendar-plan','circuit','exam','logic-core','logic-lab','paper-page','past-papers','progress-page','study-home','study-plan','timed-practice'].map(js),
+  ...['analysis-page','app','bank','desk','export-shell','logic-lab','past-papers','pseudocode','study-home','study-plan','studio','supplied-plan','workspace'].map(n=>asset(`css/${n}.css`)),
+  ...['analysis','store','app','bank','calendar-core','calendar-plan','circuit','exam','logic-core','logic-lab','paper-page','past-papers','progress-page','study-home','study-plan','supplied-plan','timed-practice'].map(js),
   ...['pseudo/editor','pseudo/engine','studio/assembly','studio/sandbox','studio/studio','studio/worker'].map(js),
   asset('img/study-mark.svg'),asset('vendor/micropython/LICENSE')
 ];
 await Promise.all(assets.map(file=>copy(new URL(file,source),file)));
+// The supplied exports layer app.css under their own styles. Version that import too.
+const exportShell = asset('css/export-shell.css');
+const appVersion = createHash('sha256').update(await readFile(join(out,asset('css/app.css')))).digest('hex').slice(0,12);
+await write(exportShell,(await readFile(join(out,exportShell),'utf8')).replace('url("app.css")',`url("app.css?v=${appVersion}")`));
 await copy(new URL('../assets/js/paper-catalog.js',import.meta.url),js('paper-catalog'));
 await cp('assets/vendor/katex',join(out,'assets/vendor/katex'),{recursive:true});
 const runtimeFile = name => asset(`runtime/${name}`);
@@ -109,7 +113,7 @@ const guides = [1,2].map(paper=>`<div class="topic-track"><h3>Paper ${paper}</h3
   <label class="mastery-check" hidden><input type="checkbox" value="${esc(t.id)}"> I passed this check without notes</label></div></details>`;
 }).join('\n')}</div>`).join('\n');
 const shares = [1,2].map(paper=>`<div class="plan-chart"><h3>Paper ${paper} <span>${roadmap.sample.papersPerComponent} variants</span></h3><ul>${plan.filter(t=>t.paper===paper).sort((a,b)=>b.share-a.share).map(t=>`<li><div><a href="#topic-${esc(t.id)}">${esc(t.name)}</a><strong>${t.share.toFixed(1)}%</strong></div><meter min="0" max="50" value="${t.share}" aria-label="${esc(t.name)} historical share">${t.share}%</meter><small>${t.papers}/${roadmap.sample.papersPerComponent} papers tagged</small></li>`).join('')}</ul></div>`).join('\n');
-const pages = ['index','calendar-plan','coding-studio','study-plan','exams','progress','notes','pseudocode','logic-gates','exam','result','builder','questions'];
+const pages = ['index','master-plan','analysis','calendar-plan','coding-studio','study-plan','exams','progress','notes','pseudocode','logic-gates','exam','result','builder','questions'];
 for (const name of pages) {
   let html = await readFile(new URL(`pages/${name}.html`,source),'utf8');
   if (name==='study-plan') html = html.replace('<!-- plan:topics:start -->\n<!-- plan:topics:end -->',guides)
@@ -125,14 +129,14 @@ const rows = Object.keys(papers).map(key=>{
   const questions = supported.reduce((n,e)=>n+locators[e.slug].questions.length,0);
   return `<tr><th scope="row"><a href="past-papers.html?paper=${key}">Paper ${key} · ${esc(papers[key].title)}</a></th><td>${group.length}</td><td>${solutions.length}</td><td>${supported.length}</td><td>${questions}</td></tr>`;
 }).join('\n');
-await write('analysis.html',withNavigation(`<!doctype html><html lang="en" data-theme="light" data-edition="links"><head>
+await write('paper-coverage.html',withNavigation(`<!doctype html><html lang="en" data-theme="light" data-edition="links"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper coverage · CS9618 Study Desk</title>
 <script src="assets/js/store.js"></script><link rel="icon" href="assets/img/study-mark.svg"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/workspace.css"></head>
-<body data-page="analysis"><header id="nav"></header><main class="wrap desk-workspace" id="main-content" tabindex="-1">
+<body data-page="paper-coverage"><header id="nav"></header><main class="wrap desk-workspace" id="main-content" tabindex="-1">
 <header class="workspace-hero"><div><p class="kicker">PAST-PAPER ARCHIVE</p><h1 class="site-display">Paper coverage</h1><p>See which editions have verified inline marking text when you provide the original PDF. These counts are not a prediction of exam topics, marks or grades.</p></div></header>
 <section class="workspace-surface"><h2>Coverage by component</h2><div class="study-table-scroll" style="overflow-x:auto" tabindex="0" role="region" aria-label="Coverage table"><table><thead><tr><th scope="col">Paper</th><th scope="col">References</th><th scope="col">Worked editions</th><th scope="col">Verified PDFs</th><th scope="col">Questions</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-<p><a class="btn" href="study-plan.html#evidence">See AS historical mark shares →</a> <a class="btn" href="past-papers.html">Browse paper references →</a></p></main>
-<script src="assets/js/app.js"></script></body></html>\n`,'analysis'));
+<p><a class="btn" href="analysis.html">Open the Analysis dashboard →</a> <a class="btn" href="past-papers.html">Browse paper references →</a></p></main>
+<script src="assets/js/app.js"></script></body></html>\n`,'paper-coverage'));
 await write('.nojekyll','');
 // Version the public scripts and styles so a cached controller can't be paired with a new shell.
 const versions = new Map();

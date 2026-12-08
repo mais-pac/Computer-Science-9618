@@ -80,6 +80,22 @@ jobs:
           get '' > /tmp/cs9618-home.html
           grep -Fq 'id="desk-heading"' /tmp/cs9618-home.html
           grep -Fq 'id="site-links"' /tmp/cs9618-home.html
+          get 'index.html' > /tmp/cs9618-index.html
+          cmp /tmp/cs9618-home.html /tmp/cs9618-index.html
+          grep -Fq 'href="master-plan.html"' /tmp/cs9618-index.html
+          grep -Fq 'href="analysis.html"' /tmp/cs9618-index.html
+          get 'master-plan.html' > /tmp/cs9618-plan.html
+          grep -Fq 'id="timeline"' /tmp/cs9618-plan.html
+          grep -Fq 'data-k=' /tmp/cs9618-plan.html
+          get 'analysis.html' > /tmp/cs9618-analysis.html
+          grep -Fq 'Topic Statistics Dashboard' /tmp/cs9618-analysis.html
+          grep -Fq 'id="rpiTable"' /tmp/cs9618-analysis.html
+          get 'assets/js/analysis.js' > /tmp/cs9618-analysis.js
+          grep -Fq 'function renderGrades' /tmp/cs9618-analysis.js
+          get 'assets/js/supplied-plan.js' > /tmp/cs9618-plan.js
+          grep -Fq 'cs9618-plan-v1' /tmp/cs9618-plan.js
+          get 'paper-coverage.html' > /tmp/cs9618-coverage.html
+          grep -Fq 'Coverage by component' /tmp/cs9618-coverage.html
           get 'worked-solutions.html' > /tmp/cs9618-worked.html
           grep -Fq '72 worked solutions' /tmp/cs9618-worked.html
           grep -Fq 'id="site-links"' /tmp/cs9618-worked.html
