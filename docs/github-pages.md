@@ -11,7 +11,13 @@ npm ci
 npm run test:pages
 ```
 
-The workflow publishes **only** `build/pages-desk/`. `public-desk/` holds reviewed source for the Pages-specific study tools. The builder reuses the standalone reader’s static output, the paper catalogue, and the pinned browser runtimes. It does not read the local review build, the rights-review links-only export, or the class content bundle. The separately reviewed `public-desk/data/walkthroughs.json` is the only walkthrough input. See [what goes into the public walkthroughs](pages-walkthroughs.md). Don’t select a branch or the repository root as a Pages source. Review any new inputs and the Git diff as well as the staged artifact before publishing.
+The workflow publishes **only** `build/pages-desk/`. `public-desk/` holds reviewed source for the Pages-specific study tools. The builder reuses the paper catalogue, pinned browser runtimes and verified PDF locators. The separately reviewed `public-desk/data/walkthroughs.json` is the only walkthrough input. See [what goes into the public walkthroughs](pages-walkthroughs.md).
+
+Timed Practice includes 85 original sets: two Studio sprints and 83 reviewed, existing AI practice sets. `public-desk/data/practice-catalogue.json` enumerates the exact approved files and their SHA-256 fingerprints. The builder does not read the private exam index, generated content bundle or classroom tests. Review changed quiz content before updating fingerprints; do not allowlist by source label or filename pattern alone.
+
+On the public site, **Timed practice → Copy timed sets and progress → Restore a backup** can restore a transfer file exported from the full Desk. The exact Teacher Mock and completed work can be used after import in that browser. They are not in the deploy artifact and are not uploaded, and another visitor does not see them. See [transfer instructions](../README.md#move-your-timed-practice-and-progress).
+
+Don’t select a branch or the repository root as a Pages source. Review any new inputs and the Git diff as well as the staged artifact before publishing.
 
 ## First deployment and updates
 

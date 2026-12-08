@@ -2,7 +2,7 @@
 
 An independent revision workspace for **Cambridge International AS & A Level Computer Science (9618)**. Plan your study, practise under timed conditions, and review how to approach past-paper questions.
 
-**[Open the public Study Desk](https://mais-pac.github.io/Computer-Science-9618/index.html)** · [Run locally](#run-locally) · [Hosting and privacy](#hosting-and-privacy)
+**[Open the public Study Desk](https://mais-pac.github.io/Computer-Science-9618/index.html)** · [Move your progress](#move-your-timed-practice-and-progress) · [Run locally](#run-locally) · [Hosting and privacy](#hosting-and-privacy)
 
 ## Study tools
 
@@ -16,8 +16,18 @@ An independent revision workspace for **Cambridge International AS & A Level Com
 
 ## Public and private editions
 
-- **Public Study Desk:** A static, guest-only site. It includes the tools above but does not include classroom assessments, student accounts, or cross-device sync. Use **Progress → Backup / restore** to transfer supported browser records; keep the backup private.
-- **Private Study Desk:** A separate, access-controlled Node.js installation with Teacher quizzes, the supplied Teacher Mock, and student sign-up and sign-in. Signed-in students can sync question-bank statuses and built-in attempt summaries on that installation. Written answers, drafts, and full reviews stay on the browser that recorded them.
+- **Public Study Desk:** A static, guest-only site with 85 built-in timed practice sets, including original chapter quizzes, mixed practice, and AI mocks. It does not distribute classroom assessments or provide student accounts. A private backup can add your own timed sets and progress to the browser you use.
+- **Private Study Desk:** A separate, access-controlled Node.js installation with Teacher quizzes, the supplied Teacher Mock, and student sign-up and sign-in. Signed-in students can sync question-bank statuses and built-in attempt summaries on that installation. Written answers, drafts, and full reviews stay in the browser unless you export them.
+
+## Move your timed practice and progress
+
+1. In the **same browser and 8080 Study Desk preview where you practised**, open **Progress → Backup / restore → Export backup with timed sets**. Reload that preview if you still see the old backup dialog. This creates a private JSON file with your local attempts, answers, drafts, and timed sets.
+2. On the [live Timed Practice page](https://mais-pac.github.io/Computer-Science-9618/exams.html#local-practice), select **Restore a backup → Import backup** and choose that file. The site reads it locally, keeps existing records with the same IDs, and leaves the 8080 copy unchanged.
+3. Open **Teacher quizzes → Open mock** (or **Resume mock**), and check **Progress → Attempt history** for your imported results. A resumed draft keeps its original deadline.
+
+Keep the backup file private. It can contain classroom questions and your answers. This moves browser records; it does not migrate logins, server-only scores, or create cross-device sync on the public site.
+
+## Mark schemes
 
 The [Mark Scheme Reader](docs/mark-scheme-reader.md) keeps independent walkthroughs separate from official marking. On the public site, select the matching PDF once per paper to open supported **Mark Scheme Answer** sections inline. The file is checked against the exact edition and processed on the device, not uploaded. The private installation can use a separately configured library of authorised PDFs.
 
@@ -28,10 +38,10 @@ Use **Node.js 22.13 or later** (see [the pinned version](.node-version)). To bui
 ```sh
 npm ci
 npm run build:pages
-python3 -m http.server 8080 --bind 127.0.0.1 --directory build/pages-desk
+python3 -m http.server 8090 --bind 127.0.0.1 --directory build/pages-desk
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080). This serves the public guest edition, not the private application. Run `npm run test:pages` to validate the public build and `npm run test:mark-schemes` to check the PDF reader. `public-desk/` contains the reviewed site inputs; `scripts/` contains the builders and tests. Edit the inputs rather than the generated `build/` files.
+Open [http://127.0.0.1:8090](http://127.0.0.1:8090). This serves the public guest edition, not the private application. Run `npm run test:pages` to validate the public build and `npm run test:mark-schemes` to check the PDF reader. `public-desk/` contains the reviewed site inputs; `scripts/` contains the builders and tests. Edit the inputs rather than the generated `build/` files.
 
 ## Hosting and privacy
 

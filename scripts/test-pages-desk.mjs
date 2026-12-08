@@ -33,8 +33,15 @@ test('only the static, guest-only payload is in the Pages artifact',async()=>{
   for (const file of ['assets/runtime/pdfjs/LICENSE','assets/runtime/sql.js-LICENSE.txt','assets/vendor/micropython/LICENSE','assets/vendor/katex/LICENSE']) assert(paths.has(file),file);
   const embedded = await text('content/data.js');
   const content = JSON.parse(embedded.replace(/^window\.CS_EMBEDDED = /,'').trim().slice(0,-1));
-  assert.deepEqual(Object.keys(content.exams),['studio-foundations-theory','studio-foundations-programming']);
-  assert(content.index.exams.every(e=>e.provenance==='studio-original'));
+  const catalogue=JSON.parse(await readFile('public-desk/data/practice-catalogue.json','utf8'));
+  assert.deepEqual(Object.keys(content.exams),[...Object.keys(catalogue.studio),...Object.keys(catalogue.generated)]);
+  assert.equal(content.index.exams.length,85);
+  assert.equal(content.index.exams.filter(e=>e.provenance==='studio-original').length,2);
+  for (const exam of Object.values(content.exams)) {
+    assert.equal(exam.origin,'ai');
+    assert(!exam.provenance.startsWith('teacher-'),exam.id);
+    assert.equal(exam.totalMarks,exam.questions.reduce((total,q)=>total+q.marks,0),exam.id);
+  }
 });
 
 test('HTML and lesson references work under a GitHub Pages project prefix',async()=>{
@@ -227,4 +234,63 @@ test('Topic Analysis uses the reviewed aggregates and supports component, marks,
     assert.equal(d.querySelector('#vfGrades button[data-v="2"]').getAttribute('aria-pressed'),'true');
     assert.notEqual(d.getElementById('spreadTable').textContent,allVariants);
   } finally { w.close(); }
+});
+
+test('timed sets and progress restore locally from a private backup without changing published sets',async()=>{
+  const [target,visitor]=await Promise.all([page('exams.html','#local-practice'),page('exams.html')]);
+  const scripts=await Promise.all(['assets/js/store.js','content/data.js','assets/js/timed-practice.js'].map(text));
+  const now=Date.now(), date=new Date(now).toISOString();
+  const mock={id:'local-mock-fixture',title:'Test classroom mock',origin:'teacher',provenance:'teacher-mock-pdf',paper:'paper-1',durationMin:45,totalMarks:2,questions:[
+    {id:'1',number:1,type:'text',topic:'info-rep',text:'Explain the test value.',marks:1,answer:[{text:'One point.',marks:1}]},
+    {id:'2',number:2,type:'numeric',topic:'info-rep',text:'Enter the test value.',marks:1,answer:3}
+  ]};
+  const r={id:'att-copy',examId:mock.id,examTitle:mock.title,paper:'paper-1',origin:'teacher',finishedAt:date,marks:1,total:2,answers:{'1':'My original answer','2':'3'},ticks:{'1':[false]}};
+  const draft={id:'att-open',examId:mock.id,examTitle:mock.title,startedAt:date,endsAt:now+2700000,order:['1','2'],answers:{'1':'My draft answer'},flags:['1'],index:0};
+  const backup={app:'cs9618-topical-quiz',version:2,timedSets:[mock],results:[r],drafts:{[mock.id]:draft},calendar:{done:{'2026-11-18':true}}};
+  try {
+    for (const p of [target,visitor]) {
+      p.window.fetch=()=>{assert.fail('Public timed practice should not fetch private data');};
+      p.window.requestAnimationFrame=fn=>fn();
+      p.window.HTMLElement.prototype.scrollIntoView=()=>{};
+      scripts.forEach(s=>p.window.eval(s));
+      await p.window.CS.initExams();
+    }
+    const w=target.window, d=w.document, CS=w.CS;
+    assert.match(d.getElementById('catalog-count').textContent,/^85 sets/);
+    assert.equal(d.querySelector('#teacher-quizzes'),null);
+    const blob=new w.File([JSON.stringify(backup)],'private-fixture.json',{type:'application/json'});
+    assert.equal(typeof blob.text,'undefined'); // FileReader fallback, as on older file providers
+    const result=CS.importAll(await CS.readBackup(blob),'merge');
+    assert.deepEqual({...result},{attempts:1,drafts:1,timedSets:1});
+    await CS.initExams();
+    assert.match(d.getElementById('catalog-count').textContent,/^86 sets/);
+    assert.match(d.querySelector('#teacher-quizzes .teacher-mock-card').textContent,/Resume mock/);
+    assert.equal((await CS.getExam(mock.id)).questions.length,2);
+    assert.equal(CS.getDraft(mock.id).endsAt,draft.endsAt);
+    assert.deepEqual(JSON.parse(JSON.stringify(CS.getDraft(mock.id).flags)),['1']);
+    assert.equal(CS.results()[0].answers['1'],'My original answer');
+    assert.equal(CS.load(CS.KEYS.calendar,{}).done['2026-11-18'],true);
+    assert.equal(CS.exportAll().timedSets.length,1);
+    const collision={...mock,id:'studio-foundations-theory',title:'Not a published replacement'};
+    const repeat=CS.importAll({...backup,results:[{...r,marks:0}],timedSets:[mock,collision]},'merge');
+    assert.deepEqual({...repeat},{attempts:0,drafts:0,timedSets:0});
+    assert.equal(CS.results()[0].marks,1);
+    assert.notEqual((await CS.getExam(collision.id)).title,collision.title);
+    assert.equal(await visitor.window.CS.getExam(mock.id),null);
+    assert.equal(visitor.window.CS.results().length,0);
+
+    const before=w.localStorage.getItem(CS.KEYS.results);
+    assert.throws(()=>CS.importAll({...backup,timedSets:[{...mock,durationMin:'unknown'}]},'merge'),/invalid questions/);
+    assert.equal(w.localStorage.getItem(CS.KEYS.results),before);
+    const storage=w.Storage.prototype, set=storage.setItem;
+    storage.setItem=function(k,v){ if(k===CS.KEYS.timedSets)throw new Error('synthetic quota limit'); return set.call(this,k,v); };
+    try {
+      assert.throws(()=>CS.importAll({...backup,timedSets:[{...mock,id:'another-mock'}],results:[{...r,id:'another-attempt'}]},'merge'),/could not restore/);
+      assert.equal(w.localStorage.getItem(CS.KEYS.results),before);
+      assert.equal(Object.keys(CS.importedExams()).length,1);
+    } finally { storage.setItem=set; }
+    const legacy=CS.importAll({app:backup.app,version:1,results:[{...r,id:'att-legacy'}]},'merge');
+    assert.equal(legacy.attempts,1);
+    assert.equal(CS.getDraft(mock.id).endsAt,draft.endsAt);
+  } finally { target.window.close(); visitor.window.close(); }
 });

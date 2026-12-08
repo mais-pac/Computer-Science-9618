@@ -102,9 +102,9 @@
   CS.scoreQuestion = scoreQuestion;
 
   function hasAnswer(q, ans, tableValues) {
-    if (tableValues && tableValues.some(row => row && row.some(value => String(value || '').trim()))) return true;
+    if (Array.isArray(tableValues) && tableValues.some(row => Array.isArray(row) && row.some(value => String(value || '').trim()))) return true;
     if (ans == null) return false;
-    if (q.type === 'trace') return Array.isArray(ans) && ans.some((r) => (r || []).some((c) => String(c || '').trim() !== ''));
+    if (q.type === 'trace') return Array.isArray(ans) && ans.some(r => Array.isArray(r) && r.some(c => String(c || '').trim() !== ''));
     if (q.type === 'circuit') return !!(ans && Array.isArray(ans.parts) && ans.wires && ans.wires.length);
     if (q.responseFields) return Array.isArray(ans) && ans.some(value => String(value ?? '').trim() !== '');
     if (q.type === 'text') return String(ans).trim().length > 0 || (Array.isArray(ans.ticks) && ans.ticks.some(Boolean));
@@ -114,10 +114,12 @@
   const isTeacherMock = exam => exam.provenance === 'teacher-mock-pdf';
   const questionLabel = (q, number) => q.number ? `${q.number}${q.part ? `(${q.part})` : ''}` : String(number);
   const questionCount = exam => isTeacherMock(exam) ? new Set(exam.questions.map(q => q.number)).size : exam.questions.length;
-  const questionContext = q => q.context ? `<aside class="exam-context"><div class="card-meta">Question ${q.number} context</div><div>${CS.rich(q.context)}</div></aside>` : '';
+  const questionContext = q => q.context ? `<aside class="exam-context"><div class="card-meta">Question ${CS.esc(q.number)} context</div><div>${CS.rich(q.context)}</div></aside>` : '';
   const sourceNote = q => q.sourceNote ? `<p class="exam-source-note">${CS.esc(q.sourceNote)}</p>` : '';
 
   /* ---------- attempt helpers ---------- */
+  const matchesQuestions = (order, exam) => Array.isArray(order) && order.length===exam.questions.length &&
+    exam.questions.every(q=>order.includes(q.id));
   function newAttempt(exam) {
     const start = Date.now();
     return {
@@ -173,7 +175,7 @@
     const host = document.getElementById('player');
     const exam = await CS.getExam(examId);
     if (!exam) {
-      host.innerHTML = '<div class="empty"><h3>Exam not found</h3><p>This exam is not in your content folder.</p>' +
+      host.innerHTML = '<div class="empty"><h3>Exam not found</h3><p>This timed set is not available on this browser. If you have a backup from another Study Desk, restore it in Timed practice to open the set.</p>' +
         '<a class="btn" href="exams.html">Back to exams</a></div>';
       return;
     }
@@ -204,13 +206,14 @@
     const best = CS.bestResult(exam.id);
     function intro() {
       const draft = CS.getDraft(draftKey);
+      const incompatible = !!draft && !matchesQuestions(draft.order, exam);
       const pct = best ? CS.pct(best.marks, best.total) : null;
       host.innerHTML = `
         <div class="stack">
           <div class="row" style="gap:8px">
             <a class="btn btn-sm btn-ghost" href="exams.html">${CS.icon('arrowLeft')} All exams</a>
             <span class="badge ${exam.origin === 'teacher' ? 'outline' : 'purple'}">${exam.provenance === 'teacher-topic-reconstruction' ? 'AI reconstruction' : mock ? 'Teacher mock' : exam.origin === 'teacher' ? 'Teacher test' : 'AI generated'}</span>
-            ${exam.chapter ? `<span class="badge outline">Chapter ${exam.chapter}</span>` : ''}
+            ${exam.chapter ? `<span class="badge outline">Chapter ${CS.esc(exam.chapter)}</span>` : ''}
             <span class="badge outline">${exam.paper === 'paper-1' ? 'Paper 1 · Theory' : 'Paper 2 · Programming'}</span>
           </div>
           <div>
@@ -224,7 +227,7 @@
                 <tr><td>Questions</td><td class="mono">${questionCount(exam)}${mock ? ` (${exam.questions.length} parts)` : ''}</td></tr>
                 <tr><td>${mock ? 'Practice marks' : 'Total marks'}</td><td class="mono">${exam.totalMarks}</td></tr>
                 <tr><td>${mock ? 'Practice timer' : 'Time allowed'}</td><td class="mono">${exam.durationMin} min</td></tr>
-                <tr><td>Exam date</td><td class="mono">${exam.examDate ? CS.fmtDay(exam.examDate) : 'Always available'}</td></tr>
+                <tr><td>Exam date</td><td class="mono">${exam.examDate ? CS.esc(CS.fmtDay(exam.examDate)) : 'Always available'}</td></tr>
                 <tr><td>Your attempts</td><td class="mono">${past.length}${pct != null ? ` · best ${best.marks}/${best.total} (${pct}%)` : ''}</td></tr>
               </table>
             </div>
@@ -240,8 +243,9 @@
                 <li>${mock ? 'After you submit, check the automatically marked parts and self-mark the rest with the Study Desk guide.' : exam.selfAssessedWithoutScheme ? 'No official mark scheme is supplied. You may award your own marks after submitting.' : 'Written answers are <strong>self-marked</strong> against the mark scheme after you submit.'}</li>
                 <li>Timer: <span class="mono">${exam.durationMin}:00</span> — when it runs out the exam submits itself.</li>
               </ul>
+              ${incompatible ? '<p role="status">This draft was saved with a different version of the timed set. Keep your backup; discard this draft here only if you want to start the current version.</p>' : ''}
               <div class="row" style="margin-top:10px">
-                <button class="btn btn-primary btn-lg" id="startBtn">${CS.icon(draft ? 'refresh' : 'play')} ${draft ? 'Resume exam' : 'Start exam'}</button>
+                <button class="btn btn-primary btn-lg" id="startBtn"${incompatible ? ' disabled' : ''}>${CS.icon(draft ? 'refresh' : 'play')} ${draft ? 'Resume exam' : 'Start exam'}</button>
                 ${draft ? '<button class="btn btn-ghost" id="discardBtn">Discard saved attempt</button>' : ''}
               </div>
             </div>
@@ -250,11 +254,11 @@
             <h3>Previous attempts</h3>
             <table class="tbl" style="margin-top:8px"><thead><tr><th>Finished</th><th>Marks</th><th>%</th><th>Time used</th><th></th></tr></thead><tbody>
               ${past.map((r) => `<tr>
-                <td>${CS.fmtDate(r.finishedAt)}</td>
-                <td class="mono">${r.marks}/${r.total}</td>
+                <td>${CS.esc(CS.fmtDate(r.finishedAt))}</td>
+                <td class="mono">${CS.esc(r.marks)}/${CS.esc(r.total)}</td>
                 <td class="mono">${CS.pct(r.marks, r.total)}%</td>
                 <td class="mono">${CS.mmss(r.durationUsedSec || 0)}</td>
-                <td><a class="btn btn-sm" href="result.html?attempt=${r.id}">View result</a></td>
+                <td><a class="btn btn-sm" href="result.html?attempt=${encodeURIComponent(r.id)}">View result</a></td>
               </tr>`).join('')}
             </tbody></table></div>` : ''}
         </div>`;
@@ -312,8 +316,8 @@
         body = '<div class="opts">' + opts.map((o) => {
           let cls = 'opt';
           if (ans === o.id) cls += ' sel';
-          return `<div class="${cls}" data-opt="${o.id}" role="radio" tabindex="0" aria-checked="${ans === o.id}">
-            <span class="letter">${o.id}</span><span>${CS.md(o.text)}</span></div>`;
+          return `<div class="${cls}" data-opt="${CS.esc(o.id)}" role="radio" tabindex="0" aria-checked="${ans === o.id}">
+            <span class="letter">${CS.esc(o.id)}</span><span>${CS.md(o.text)}</span></div>`;
         }).join('') + '</div>';
       } else if (q.type === 'numeric') {
         body = `<div class="row" style="align-items:flex-end;max-width:360px">
@@ -335,10 +339,10 @@
             <textarea ${mock ? '' : 'id="textAns" '}data-text-answer placeholder="${mock ? 'Write your answer…' : 'Write your answer in full sentences (Cambridge mark scheme style)…'}">${value}</textarea></label>`;
         }
       } else if (q.type === 'circuit') {
-        body = `<div class="circ-mount" data-qid="${q.id}"></div>
+        body = `<div class="circ-mount" data-qid="${CS.esc(q.id)}"></div>
           ${q.solution ? `<div class="row" style="margin-top:8px">
-            <button type="button" class="btn btn-sm btn-ghost" data-checkcirc="${q.id}">Check my circuit</button>
-            <span class="small circ-checkmsg" data-msg="${q.id}" style="color:var(--fg-dim)"></span>
+            <button type="button" class="btn btn-sm btn-ghost" data-checkcirc="${CS.esc(q.id)}">Check my circuit</button>
+            <span class="small circ-checkmsg" data-msg="${CS.esc(q.id)}" style="color:var(--fg-dim)"></span>
           </div>` : ''}
           <p class="small" style="color:var(--fg-dim);margin:8px 0 0">
             Build the circuit with the palette, click an INPUT to switch it 0/1, and drag from a
@@ -359,13 +363,13 @@
           }).join('') + '</tr>').join('') + '</tbody></table></div>';
       }
 
-      return `<div class="qcard" data-qid="${q.id}">
+      return `<div class="qcard" data-qid="${CS.esc(q.id)}">
         <div class="qhead">
-          <h3 class="qnum">Q${label}</h3>
+          <h3 class="qnum">Q${CS.esc(label)}</h3>
           <span class="qmarks">${q.marks} ${q.estimatedMarks ? 'practice marks' : q.marks === 1 ? 'mark' : 'marks'}</span>
-          ${q.section ? `<span class="chap-tag">Section ${q.section}</span>` : ''}
+          ${q.section ? `<span class="chap-tag">Section ${CS.esc(q.section)}</span>` : ''}
           <span class="spacer"></span>
-          <button class="icon-btn${flagged ? ' flag-on' : ''}" type="button" ${mock ? '' : 'id="flagBtn" '}data-flag aria-label="Flag Q${label} for review" aria-pressed="${flagged}" title="Flag for review">${CS.icon('flag')}</button>
+          <button class="icon-btn${flagged ? ' flag-on' : ''}" type="button" ${mock ? '' : 'id="flagBtn" '}data-flag aria-label="Flag Q${CS.esc(label)} for review" aria-pressed="${flagged}" title="Flag for review">${CS.icon('flag')}</button>
         </div>
         ${sourceNote(q)}
         <div class="qtext">${CS.rich(q.text)}</div>
@@ -661,7 +665,15 @@
         total: sum.total,
         perTopic: sum.perTopic
       };
-      CS.addResult(result);
+      if (!CS.addResult(result)) {
+        submitted = false;
+        CS.saveDraft(attempt);
+        CS.toast('Could not save the result. The draft was not cleared. Free browser storage, then submit again.', 'err');
+        playing = !!host.querySelector('#submitBtn');
+        if (!playing) intro();
+        else if (attempt.endsAt > Date.now()) startTimer();
+        return;
+      }
       CS.clearDraft(exam.id);
       location.href = 'result.html?attempt=' + encodeURIComponent(result.id);
     }
@@ -671,7 +683,7 @@
     document.addEventListener('visibilitychange', () => { if (playing && document.hidden) save(); });
 
     const saved = CS.getDraft(draftKey);
-    if (saved && saved.endsAt <= Date.now()) { attempt = saved; submit(true); }
+    if (saved && matchesQuestions(saved.order, exam) && saved.endsAt <= Date.now()) { attempt = saved; submit(true); }
     else intro();
   }
 
@@ -687,26 +699,31 @@
       return;
     }
     const exam = await CS.getExam(result.examId);
-    if (!exam) { host.innerHTML = '<div class="empty"><h3>Exam content missing</h3></div>'; return; }
+    if (!exam || !result.answers || typeof result.answers !== 'object' ||
+        (result.order && !matchesQuestions(result.order, exam))) {
+      host.innerHTML = `<div class="empty"><h1>${CS.esc(result.examTitle || 'Saved attempt')}</h1>
+        <p>Saved score: <strong>${CS.esc(result.marks)}/${CS.esc(result.total)}</strong>. The full review is not on this browser.</p>
+        <p>If you have the original attempt and timed set on another Study Desk, export a backup with timed sets and restore it here.</p>
+        <a class="btn" href="progress.html#history">Attempt history →</a></div>`;
+      return;
+    }
+    result.ticks ||= {};
 
     document.title = 'Result · ' + result.examTitle;
     const mock = isTeacherMock(exam);
 
-    function recompute() {
-      const s = CS.summarise({ answers: result.answers }, exam, result.ticks);
-      result.scores = s.scores;
-      result.autoMarks = s.autoMarks;
-      result.selfMarks = s.selfMarks;
-      result.marks = s.autoMarks + s.selfMarks;
-      result.total = s.total;
-      result.perTopic = s.perTopic;
-      const all = CS.results();
-      const i = all.findIndex((r) => r.id === result.id);
-      if (i >= 0) { all[i] = result; CS.save(CS.KEYS.results, all); }
-    }
+    const breakdown = () => CS.summarise({ answers: result.answers }, exam, result.ticks);
+    // Opening an imported attempt must not rewrite its saved score. Regrade
+    // only when the student changes their self-mark checkboxes.
+    const initial = breakdown();
+    result.scores = initial.scores;
+    result.perTopic = initial.perTopic;
+    result.autoMarks ??= initial.autoMarks;
+    result.autoTotal ??= initial.autoTotal;
+    result.selfMarks ??= initial.selfMarks;
+    result.selfTotal ??= initial.selfTotal;
 
     function render() {
-      recompute();
       const pct = CS.pct(result.marks, result.total);
       const grade = pct >= 90 ? ['A', 'green'] : pct >= 80 ? ['A', 'green'] : pct >= 70 ? ['B', 'purple'] : pct >= 60 ? ['C', 'yellow'] : pct >= 50 ? ['D', 'yellow'] : ['U', 'red'];
       const prev = CS.resultsFor(result.examId).filter((r) => r.id !== result.id)
@@ -717,7 +734,7 @@
           <div class="row">
             <a class="btn btn-sm btn-ghost" href="exams.html">${CS.icon('arrowLeft')} Exams</a>
             <span class="badge ${result.autoSubmitted ? 'yellow' : 'outline'}">${result.autoSubmitted ? 'Auto-submitted (time up)' : 'Submitted'}</span>
-            <span class="badge outline">${CS.fmtDate(result.finishedAt)}</span>
+            <span class="badge outline">${CS.esc(CS.fmtDate(result.finishedAt))}</span>
           </div>
           <h1>${CS.esc(result.examTitle)}</h1>
           <div class="grid grid-2">
@@ -728,14 +745,14 @@
               <div class="stack" style="flex:1">
                 <div>${mock ? '<span class="badge outline">Practice score · no official grade</span>' : exam.selfAssessedWithoutScheme ? '<span class="badge outline">Self-assessed · no official grade</span>' : `<span class="badge ${grade[1]}">Grade ${grade[0]}</span>`}</div>
                 <div class="small" style="color:var(--fg-dim)">
-                  Automatically checked: <span class="mono">${result.autoMarks}/${result.autoTotal}</span><br>
-                  Written (self-marked): <span class="mono">${result.selfMarks}/${result.selfTotal}</span><br>
-                  Time used: <span class="mono">${CS.mmss(result.durationUsedSec || 0)}</span>${exam.origin === 'teacher' ? `<br>Detected fullscreen exits: <span class="mono">${(result.fullscreenExits || []).length}</span> (stored in this browser)` : ''}
-                  ${prev ? `<br>Previous: <span class="mono">${prev.marks}/${prev.total}</span> (${CS.pct(prev.marks, prev.total)}%)` : ''}
+                  Automatically checked: <span class="mono">${CS.esc(result.autoMarks)}/${CS.esc(result.autoTotal)}</span><br>
+                  Written (self-marked): <span class="mono">${CS.esc(result.selfMarks)}/${CS.esc(result.selfTotal)}</span><br>
+                  Time used: <span class="mono">${CS.mmss(result.durationUsedSec || 0)}</span>${exam.origin === 'teacher' ? `<br>Detected fullscreen exits: <span class="mono">${Array.isArray(result.fullscreenExits) ? result.fullscreenExits.length : 0}</span> (stored in this browser)` : ''}
+                  ${prev ? `<br>Previous: <span class="mono">${CS.esc(prev.marks)}/${CS.esc(prev.total)}</span> (${CS.pct(prev.marks, prev.total)}%)` : ''}
                 </div>
                 <div class="row">
                   <a class="btn btn-sm" href="exam.html?id=${encodeURIComponent(result.examId)}">${CS.icon('refresh')} Retake</a>
-                  <a class="btn btn-sm btn-ghost" href="notes.html?paper=${result.paper}">${CS.icon('book')} Revise notes</a>
+                  <a class="btn btn-sm btn-ghost" href="notes.html?paper=${encodeURIComponent(result.paper || 'paper-1')}">${CS.icon('book')} Revise notes</a>
                 </div>
               </div>
             </div>
@@ -746,7 +763,7 @@
                   const p = CS.pct(v.got, v.tot);
                   const col = p >= 75 ? 'var(--green)' : p >= 50 ? 'var(--yellow)' : 'var(--red)';
                   return `<div class="bar"><div><div class="track"><i style="width:${p}%;background:${col}"></i></div>
-                    <div class="small" style="color:var(--fg-dim);margin-top:3px">${CS.topicLabel(t)}</div></div>
+                    <div class="small" style="color:var(--fg-dim);margin-top:3px">${CS.esc(CS.topicLabel(t))}</div></div>
                     <div class="mono small" style="text-align:right">${Math.round(v.got * 10) / 10}/${v.tot}</div></div>`;
                 }).join('')}
               </div>
@@ -783,6 +800,8 @@
         const qid = cb.dataset.qid, i = Number(cb.dataset.tick);
         result.ticks[qid] = result.ticks[qid] || [];
         result.ticks[qid][i] = cb.checked;
+        Object.assign(result, breakdown());
+        if (!CS.addResult(result)) CS.toast('The updated marks could not be saved to this browser.', 'err');
         const scrollY = window.scrollY;
         render();
         try { window.scrollTo(0, scrollY); } catch (e2) { /* jsdom */ }
@@ -801,11 +820,11 @@
           let cls = 'opt disabled';
           if (o.id === q.answer) cls += ' correct';
           else if (ans === o.id) cls += ' wrong';
-          return `<div class="${cls}"><span class="letter">${o.id}</span><span>${CS.md(o.text)}</span></div>`;
+          return `<div class="${cls}"><span class="letter">${CS.esc(o.id)}</span><span>${CS.md(o.text)}</span></div>`;
         }).join('') + '</div>';
       } else if (q.type === 'numeric') {
         body = `<p class="mono small">Your answer: <strong style="color:${full ? 'var(--green)' : 'var(--red)'}">${CS.esc(ans == null ? '—' : ans)}</strong>
-          &nbsp;·&nbsp; Correct: <strong style="color:var(--green)">${q.answer}${q.unit ? ' ' + CS.esc(q.unit) : ''}</strong></p>`;
+          &nbsp;·&nbsp; Correct: <strong style="color:var(--green)">${CS.esc(q.answer)}${q.unit ? ' ' + CS.esc(q.unit) : ''}</strong></p>`;
       } else if (q.type === 'text') {
         const notAttempted = mock && !hasAnswer(q, ans, (result.tableAnswers || {})[q.id]);
         body = `${q.table ? vectorTable(q.table, (result.tableAnswers || {})[q.id], true) : ''}<div class="card tight" style="background:var(--bg-2)"><div class="card-meta">${q.table ? 'ADDITIONAL WORKING' : 'YOUR ANSWER'}</div>
@@ -813,7 +832,7 @@
           <div class="msbox"><h4>${mock ? 'Study Desk marking guide' : exam.selfAssessedWithoutScheme ? 'Self-assessment — no mark scheme supplied' : 'Mark scheme — tick what you wrote'} (${q.marks} marks)</h4>
             ${notAttempted ? '<p class="small">No answer submitted for this part.</p>' : ''}
             ${(q.answer || []).map((pt, ti) => `<label class="row" style="align-items:flex-start;gap:9px;margin:6px 0;cursor:pointer">
-              <input type="checkbox" data-qid="${q.id}" data-tick="${ti}" ${((result.ticks[q.id] || [])[ti] ? 'checked' : '')}${notAttempted ? ' disabled' : ''}
+              <input type="checkbox" data-qid="${CS.esc(q.id)}" data-tick="${ti}" ${((result.ticks[q.id] || [])[ti] ? 'checked' : '')}${notAttempted ? ' disabled' : ''}
                 style="width:auto;margin-top:3px">
               <span style="font-size:.9rem">${CS.md(pt.text)} <span class="mono small" style="color:var(--fg-dim)">[${pt.marks}]</span></span>
             </label>`).join('')}
@@ -828,7 +847,7 @@
           </div>
           <div class="msbox"><h4>Mark scheme — tick what you drew (${q.marks} marks)</h4>
             ${(q.answer || []).map((pt, ti) => `<label class="row" style="align-items:flex-start;gap:9px;margin:6px 0;cursor:pointer">
-              <input type="checkbox" data-qid="${q.id}" data-tick="${ti}" ${((result.ticks[q.id] || [])[ti] ? 'checked' : '')} style="width:auto;margin-top:3px">
+              <input type="checkbox" data-qid="${CS.esc(q.id)}" data-tick="${ti}" ${((result.ticks[q.id] || [])[ti] ? 'checked' : '')} style="width:auto;margin-top:3px">
               <span style="font-size:.9rem">${CS.md(pt.text)} <span class="mono small" style="color:var(--fg-dim)">[${pt.marks}]</span></span>
             </label>`).join('')}
           </div>`;
@@ -846,12 +865,12 @@
           }).join('') + '</tr>').join('') + '</tbody></table></div>';
       }
 
-      return `<div class="qcard" id="r-${q.id}">
+      return `<div class="qcard" id="r-${CS.esc(q.id)}">
         <div class="qhead">
-          <h3 class="qnum">Q${questionLabel(q, i + 1)}</h3>
+          <h3 class="qnum">Q${CS.esc(questionLabel(q, i + 1))}</h3>
           <span class="badge ${full ? 'green' : zero ? 'red' : 'yellow'}">${Math.round(score * 10) / 10} / ${q.marks}</span>
           <span class="spacer"></span>
-          ${q.section ? `<span class="chap-tag">Section ${q.section}</span>` : ''}
+          ${q.section ? `<span class="chap-tag">Section ${CS.esc(q.section)}</span>` : ''}
         </div>
         ${sourceNote(q)}
         <div class="qtext">${CS.rich(q.text)}</div>
@@ -876,7 +895,7 @@
           paste your teacher's questions into it, then either commit the file and run <span class="mono">node scripts/build-content.js</span>,
           or paste the finished JSON into the box below to keep it in this browser only.</p>
           <div class="row"><a class="btn btn-sm" href="content/exams/_TEMPLATE.json" download>${CS.icon('download')} Download template</a>
-          <a class="btn btn-sm btn-ghost" href="https://github.com/" target="_blank" rel="noopener">${CS.icon('upload')} Commit to GitHub</a></div>
+          <a class="btn btn-sm btn-ghost" href="exams.html#local-practice">Restore a timed practice backup</a></div>
         </div>
         <div class="card">
           <h3>2 · Paste your exam JSON</h3>
@@ -895,7 +914,7 @@
         </div>
       </div>`;
 
-    const msg = (t, kind) => { document.getElementById('builderMsg').innerHTML = `<span class="badge ${kind || 'outline'}">${t}</span>`; };
+    const msg = (t, kind) => { document.getElementById('builderMsg').innerHTML = `<span class="badge ${kind || 'outline'}">${CS.esc(t)}</span>`; };
 
     function validate(exam) {
       const errs = [];

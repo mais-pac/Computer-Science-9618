@@ -8,6 +8,7 @@ on:
       - .node-version
       - package*.json
       - public-desk/**
+      - content/exams/**
       - scripts/*pages*.mjs
       - scripts/lib/pages-*.mjs
       - scripts/lib/worked-coaching.js
@@ -101,6 +102,18 @@ jobs:
           grep -Fq 'id="site-links"' /tmp/cs9618-worked.html
           get 'calendar-plan.html' > /tmp/cs9618-calendar.html
           grep -Fq 'Calendar plan' /tmp/cs9618-calendar.html
+          get 'exams.html' > /tmp/cs9618-exams.html
+          grep -Fq 'id="examList"' /tmp/cs9618-exams.html
+          get 'assets/js/timed-practice.js' > /tmp/cs9618-timed.js
+          grep -Fq 'Restore a backup' /tmp/cs9618-timed.js
+          get 'content/data.js' > /tmp/cs9618-content.js
+          grep -Fq '"id":"ai-chapter-quiz-01"' /tmp/cs9618-content.js
+          grep -Fq '"id":"mix-ai-paper2-sections-9-12"' /tmp/cs9618-content.js
+          if grep -Fq 'teacher-paper-1-theory-mock' /tmp/cs9618-content.js; then
+            echo 'The private Teacher Mock must not be in the public bundle'; exit 1
+          fi
+          get 'progress.html' > /tmp/cs9618-progress.html
+          grep -Fq 'Backup / restore' /tmp/cs9618-progress.html
           get 'mark-schemes/' > /tmp/cs9618-reader.html
           grep -Fq 'Mark Scheme Reader' /tmp/cs9618-reader.html
           get 'papers/9618-42-mj-2026.html' > /tmp/cs9618-paper.html

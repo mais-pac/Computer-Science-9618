@@ -491,7 +491,7 @@ STRING_TO_NUM("42") / NUM_TO_STRING(42)`
     modal.id = 'backup-dialog';
     modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
       <h3 id="backup-title">Backup &amp; restore</h3>
-      <p class="small" style="color:var(--fg-dim)">Export timed attempts and drafts, notes, custom exams, calendar checks and Coding Studio work. The file stays on your device.</p>
+      <p class="small" style="color:var(--fg-dim)">Restore a CS9618 backup to copy your saved attempts, drafts and any included timed sets onto this browser. The file is read on your device, not uploaded. Existing records with the same ID are kept.</p>
       <div class="row" style="margin:14px 0">
         <button type="button" class="btn btn-primary" id="expBtn">${CS.icon('download')} Export backup</button>
         <button type="button" class="btn" id="backup-import">${CS.icon('upload')} Import backup</button>
@@ -499,7 +499,8 @@ STRING_TO_NUM("42") / NUM_TO_STRING(42)`
         <button type="button" class="btn btn-danger" id="resetBtn">${CS.icon('trash')} Reset local study data</button>
       </div>
       <p id="bkMsg" class="small" role="status"></p>
-      <p class="small" style="color:var(--fg-dim);margin-top:14px">Keep the backup private. It can contain your written answers, exam drafts and code.</p>
+      <p class="small" style="color:var(--fg-dim);margin-top:14px">From the full Study Desk, choose <strong>Export backup with timed sets</strong> to bring the Teacher Mock and other local sets. Keep the file private: it can contain classroom questions, answers, and code.</p>
+      <div id="bkLinks" class="row" hidden><a class="btn btn-sm" href="exams.html#teacher-quizzes">Open Teacher quizzes</a><a class="btn btn-sm" href="progress.html#history">View attempt history</a></div>
       <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Close</button></div>
     </div>`;
     const select = id => modal.querySelector(id);
@@ -524,23 +525,30 @@ STRING_TO_NUM("42") / NUM_TO_STRING(42)`
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       CS.toast('Backup downloaded', 'ok');
     };
-    select('#backup-import').onclick = () => select('#impFile').click();
+    const importButton=select('#backup-import');
+    const links=select('#bkLinks');
+    links.addEventListener('click',event=>{ if (event.target.closest('a')) close(); });
+    importButton.onclick = () => select('#impFile').click();
     select('#impFile').onchange = async (ev) => {
       const f = ev.target.files[0];
-      if (!f) return;
+      if (!f || importButton.disabled) return;
       const message = select('#bkMsg');
+      importButton.disabled=true;
+      links.hidden=true;
+      message.textContent='Reading backup on this device…';
       try {
-        if (f.size > 8 * 1024 * 1024) throw Error('Choose a backup smaller than 8 MB.');
-        CS.importAll(JSON.parse(await f.text()), 'merge');
-        message.textContent = 'Imported and merged.';
+        const {attempts,drafts,timedSets}=CS.importAll(await CS.readBackup(f), 'merge');
+        message.textContent = `Imported and merged. Added ${CS.plural(attempts,'attempt')}, ${CS.plural(drafts,'draft')} and ${CS.plural(timedSets,'timed set')}.`;
+        links.querySelector('a').hidden=!Object.values(CS.importedExams()).some(e=>e.origin==='teacher');
+        links.hidden=false;
         if (document.body.dataset.page === 'progress') await CS.initProgress?.();
         if (document.body.dataset.page === 'exams') await CS.initExams?.();
         window.dispatchEvent(new Event('cs9618:restored'));
       } catch (e) { message.textContent = e.message; }
-      finally { ev.target.value = ''; }
+      finally { ev.target.value = ''; importButton.disabled=false; }
     };
     select('#resetBtn').onclick = () => {
-      if (confirm('Delete local timed attempts, drafts, notes, custom exams, calendar checks and Coding Studio work from this browser?')) {
+      if (confirm('Delete local timed attempts, drafts, copied timed sets, notes, custom exams, calendar checks and Coding Studio work from this browser?')) {
         CS.resetAll();
         close();
         CS.toast('Local study data cleared');
