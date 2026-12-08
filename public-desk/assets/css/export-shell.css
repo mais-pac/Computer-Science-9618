@@ -1,0 +1,13 @@
+/* Scope the Study Desk's page styles away from the supplied documents.
+   The imported CSS stays unlayered and can reproduce the original layout. */
+@import url("app.css") layer(study-desk);
+
+main.supplied-export { padding:0; margin:0; min-width:0; }
+/* Wide content from the original dashboard can scroll within its page, not the site chrome. */
+main.analysis-page { overflow-x:auto; }
+:where(.supplied-export *:not(svg, svg *)) { all:revert; box-sizing:border-box; }
+.supplied-plan { --export-teal:#3f6560; }
+[data-theme="dark"] .supplied-plan { --export-teal:#94c7bb; }
+.export-companion { max-width:1120px; margin:0 auto; padding:8px 20px; display:flex; flex-wrap:wrap; gap:4px 13px; align-items:center; font-size:.8rem; }
+.export-companion span { color:var(--fg-dim); font:700 .68rem var(--mono); letter-spacing:.09em; text-transform:uppercase; }
+.export-companion a { font-weight:650; }

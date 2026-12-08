@@ -1,9 +1,9 @@
 /* Render real navigation links in the Pages HTML, including when scripts are disabled. */
-const main = [ ['index','Home'], ['study-plan','AS roadmap'], ['past-papers','Past papers'],
+const main = [ ['index','Home'], ['master-plan','Master Plan'], ['past-papers','Past papers'],
   ['worked-solutions','Worked solutions'], ['questions','Question bank'], ['analysis','Analysis'] ];
-const tools = [ ['calendar-plan','Calendar plan'], ['coding-studio','Coding Studio'], ['exams','Timed practice'],
+const tools = [ ['study-plan','AS roadmap'], ['calendar-plan','Calendar plan'], ['coding-studio','Coding Studio'], ['exams','Timed practice'],
   ['progress','Progress'], ['pseudocode','Pseudocode lab'], ['logic-gates','Logic Gate Lab'],
-  ['notes','Revision notes'], ['mark-schemes/','Mark Scheme Reader'], ['builder','Exam builder'] ];
+  ['notes','Revision notes'], ['paper-coverage','Paper coverage'], ['mark-schemes/','Mark Scheme Reader'], ['builder','Exam builder'] ];
 export const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = path => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 const skip = '<a class="skip-link" href="#main-content">Skip to content</a>';

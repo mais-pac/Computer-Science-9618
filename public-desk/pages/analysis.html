@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-edition="links"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Computer Science 9618 — Topic Statistics Dashboard</title>
+  <script src="assets/js/store.js"></script>
+  <link rel="icon" href="assets/img/study-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/export-shell.css">
+  <link rel="stylesheet" href="assets/css/analysis-page.css">
+</head>
+<body data-page="analysis">
+<header id="nav"></header><aside class="export-companion" aria-label="Related study pages"><span>Study tools</span><a href="master-plan.html">Master Plan →</a><a href="paper-coverage.html">Verified paper coverage →</a><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-advanced/cambridge-international-as-and-a-levels/grade-threshold-tables/" target="_blank" rel="noopener noreferrer">Official grade thresholds ↗</a></aside>
+<main id="main-content" class="supplied-export analysis-page" tabindex="-1">
+<div class="wrap">
+<header class="top">
+  <h1>Computer Science 9618 — Topic Statistics Dashboard</h1>
+  <div class="sub">Question-level topic analysis from the supplied 2021–2026 sample. The dashboard summarises historical papers and is separate from the Study Desk’s verified catalogue.</div>
+  <div class="badges">
+    <span class="badge">Syllabus <b>9618</b></span>
+    <span class="badge">Years <b>2021–2026</b></span>
+    <span class="badge">Papers <b>127</b></span>
+    <span class="badge">Questions <b>961</b></span>
+  </div>
+</header>
+
+<div class="tabs" id="tabs" role="group" aria-label="Exam component"></div>
+<noscript><p class="desc">Enable JavaScript to view the interactive charts and filters. The methodology and source notes remain readable below.</p></noscript>
+<div class="toolbar">
+  <span>Marks view:</span>
+  <span class="seg" id="modeSeg" role="group" aria-label="Marks view">
+    <button data-m="s" class="active">Split (÷ tags)</button>
+    <button data-m="f">Full (as printed)</button>
+  </span>
+  <input class="search" id="search" placeholder="filter topics…" aria-label="Filter topics">
+  <span class="hint">P1/P2 tag syllabus sections 1–12 · P3/P4 tag sections 13–20 (per official syllabus structure)</span>
+</div>
+
+<div class="sowhat">
+  <h2>So what? — how to read this dashboard</h2>
+  <ul>
+    <li><b>RPI (Revision Priority Index)</b> = 0.5×% of marks + 0.3×% of papers + 0.2×% of questions. Higher = shows up more often, across more papers, with more marks — revise these first.</li>
+    <li><b>Split vs Full</b>: split divides a multi-tagged question’s marks across its tags (fair share); full counts the whole question under every tag (can exceed component total).</li>
+    <li><b>Trend ▲▼▶</b>: compares average yearly marks of the later years vs earlier years (cutoff = 2nd-last year when ≥4 years in range); ±20% = change, else flat.</li>
+    <li><b>Difficulty</b> = mean marks × (1 − paper coverage): red ≥4, amber ≥2. It penalises topics that only appear in a minority of papers. The bank’s Easy/Medium/Hard tag coverage is shown in the KPI card.</li>
+    <li><b>Recency</b> = yearly marks weighted {now:0.4, −1:0.3, −2:0.2, −3:0.1} — recent marks count most.</li>
+    <li><b>High-yield</b> = ≥60% of papers &amp; ≥3% of marks · <b>Quick wins</b> = ≥5 questions &amp; low mean · <b>Traps</b> = rare (≤30% of papers) but heavy or recent.</li>
+  </ul>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<section class="card">
+  <h2 id="compTitle"></h2>
+  <p class="desc">Topic tags and counts are from the supplied analysis sample. Use the marks-view control to change how multi-topic questions are counted.</p>
+  <div class="grid2">
+    <div><div class="hint">Top topics by marks</div><div id="chartTopMarks"></div></div>
+    <div><div class="hint">Top topics by question count</div><div id="chartTopQ"></div></div>
+  </div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Frequency vs mean marks</h2>
+    <p class="desc">bubble size = topic marks · colour = mean (green &lt;4 ≤ amber &lt;7 ≤ red)</p>
+    <div id="chartScatter"></div>
+  </section>
+  <section class="card">
+    <h2>Pareto — marks concentration</h2>
+    <p class="desc">bars = marks per topic (top 14) · amber line = cumulative % of component marks</p>
+    <div id="chartPareto"></div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Topic leaderboard — RPI, trend, difficulty, recency</h2>
+  <p class="desc">select a column heading to sort by that metric · sizes s/m/l = question-size bands (≤3 / 4–6 / ≥7 marks, full marks) · CV = stability of yearly marks (sample stdev/mean)</p>
+  <div class="analysis-scroll" tabindex="0" role="region" aria-label="Sortable topic leaderboard"><table id="rpiTable"></table></div>
+</section>
+
+<section class="card">
+  <h2>Topic × year heatmap</h2>
+  <p class="desc">marks per topic per year (current marks view)</p>
+  <div class="svg-wrap" id="chartHeatmap" tabindex="0" role="region" aria-label="Heatmap; scroll horizontally to see every year"></div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Co-occurring topic pairs</h2>
+    <p class="desc">questions tagged with both topics (top 20)</p>
+    <div style="overflow-x:auto;max-height:340px"><table id="coocTable"></table></div>
+  </section>
+  <section class="card">
+    <h2>Question size profile</h2>
+    <p class="desc">small (1–3 m) / medium (4–6 m) / large (7+ m) — full marks, top topics by count</p>
+    <div id="chartSize"></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>small</span><span><i style="background:var(--yellow)"></i>medium</span><span><i style="background:var(--red)"></i>large</span></div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Decision lists</h2>
+  <p class="desc">computed from the rules in “So what?” using the current marks view</p>
+  <div class="cards3">
+    <div class="dcard"><h3 style="color:var(--green)">High yield</h3><div id="decHigh"></div></div>
+    <div class="dcard"><h3 style="color:var(--yellow)">Quick wins</h3><div id="decQuick"></div></div>
+    <div class="dcard"><h3 style="color:var(--red)">Traps</h3><div id="decTraps"></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Grade boundaries</h2>
+  <p class="desc">official Cambridge grade-threshold files (component raw marks, A–E). “Grade A* does not exist at the level of an individual component” — so component rulers show an <b>A* pace estimate</b> = official overall syllabus A*% × component max.</p>
+  <div id="gradeNotes"></div>
+  <div id="vfGrades"></div>
+  <div class="grid2">
+    <div>
+      <div class="hint">Component boundary trend (median across selected variants; hover for min–max)</div>
+      <div id="chartGradeTrend"></div>
+      <div class="legend"><span><i style="background:var(--analysis-grade-a)"></i>A</span><span><i style="background:var(--analysis-grade-b)"></i>B</span><span><i style="background:var(--analysis-grade-c)"></i>C</span><span><i style="background:var(--red)"></i>D</span><span><i style="background:var(--analysis-grade-e)"></i>E</span></div>
+    </div>
+    <div>
+      <div class="hint">Official overall A Level A* per series (median &amp; min–max across routes)</div>
+      <div id="chartAstar"></div>
+      <div class="legend"><span><i style="background:var(--purple)"></i>A* median · shaded = min–max across official routes</span></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:8px">
+    <div>
+      <div class="hint">Grade-boundary ruler (spans = min–max across selected variant-papers in range)</div>
+      <div id="chartRuler"></div>
+    </div>
+    <div>
+      <div class="hint">Variant spread</div>
+      <div style="overflow-x:auto"><table id="spreadTable"></table></div>
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <div class="hint">Overall A Level A* thresholds (official, per series)</div>
+    <div style="overflow-x:auto;max-height:260px"><table id="astarTable"></table></div>
+  </div>
+</section>
+
+<footer>
+  <h3>Methodology &amp; data provenance</h3>
+  <ul>
+    <li><b>Question→topic tags:</b> primary = cie-practice.online question bank, merged with pastopic.com’s API (union; pastopic supplies all of May/June 2022, which cie’s bank lacks; where both had a question, cie’s tag set was kept — pastopic’s finer extra tags were dropped). Unnumbered pastopic names were mapped to the bank’s numbered sections within each paper’s syllabus era. Topic vocabulary differs by paper (P1/P2 use sections 1–12, P3/P4 use 13–20) — this mirrors the sources and the syllabus structure, and is stable across all years.</li>
+    <li><b>Marks:</b> marks priority: official QP PDFs (13 papers: all 11 May/June 2026 + Nov 2021 P41/P42, each re-parsed from the PDF and Σ=75) → pastopic → cie. All 11 cie/pastopic mark conflicts were cie errors (pastopic paper sums = 75); tutopiya’s published May/June 2026 variant-2 tables match the QP parse exactly (independent cross-check). All 127 papers sum to 75.</li>
+    <li><b>Grade boundaries:</b> official “Grade thresholds” PDF files for every series (11 series: s21–s26, w21–w25)); component A–E tables cross-checked against cie-practice’s thresholds.json — <b>406/406 rows identical, 0 mismatches</b>.</li>
+    <li><b>A*:</b> parsed from the syllabus-level “A Level” route tables in the same official PDFs (median/min/max across linear+staged routes per series). Official statement: “Grade A* does not exist at the level of an individual component.” Component A* pace = overall A*% × component max (estimate, dashed on the ruler).</li>
+    <li><b>Metrics:</b> formulas as on bespokeedu’s 9709 topic-stats (RPI, recency weights, trend, difficulty, quick-win threshold, size bands) — implemented from their published script and verified numerically.</li>
+    <li><b>Known gaps &amp; caveats:</b>
+      <ul><li>May/June 2022 Paper 4 (variants 41/42/43): official boundaries exist and are shown, but the questions are absent from both question banks — excluded from topic statistics (noted on the P4 tab).</li>
+      <li>October/November 2026 is not part of this dataset; the first exams in the sample are from June 2021.</li>
+      <li>Oct/Nov 2021 has only P41/P42 in official thresholds (no 43) — not a data gap.</li>
+      <li>Difficulty tags are the bank’s Easy/Medium/Hard labels (coverage per paper shown in KPI); they are cie’s editorial tags, not official.</li></ul>
+    </li>
+    <li><b>No grouped/topics-hierarchy view:</b> both syllabi tag questions at single-level syllabus sections (no sub-topics in either source), so a grouped toggle would be a no-op — omitted deliberately.</li>
+  </ul>
+  <div class="hint" style="margin-top:10px">Historical analysis sample · the charts load locally, with no analytics scripts or external assets.</div>
+</footer>
+</div>
+</main>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/analysis.js"></script>
+
+
+</body></html>
