@@ -1,38 +1,87 @@
 name: Deploy static site
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - .node-version
+      - package*.json
+      - public-desk/**
+      - scripts/*pages*.mjs
+      - scripts/*mark-scheme*
+      - scripts/build-public-reader.mjs
+      - assets/css/mark-scheme.css
+      - assets/css/reference-reader.css
+      - assets/js/mark-scheme-*.mjs
+      - assets/js/paper-catalog.js
+      - assets/data/mark-scheme-locators.json
+      - assets/vendor/katex/**
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the audited public Study Desk to GitHub Pages
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  deploy:
-    if: ${{ github.ref == 'refs/heads/main' && vars.CS9618_PUBLICATION_APPROVED == 'true' }}
+  build-public-pages:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run test:pages
+      - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        name: Upload audited Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages-desk
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: build-public-pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - run: npm ci
-      - name: Stage audited public reader
-        run: npm run test:mark-schemes
-
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/public-reader
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published HTTPS routes
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base=${PAGE_URL%/}
+          # An existing custom domain may be reported with http until HTTPS enforcement is enabled.
+          base=${base/#http:\/\//https:\/\/}
+          [[ "$base" == https://* ]]
+          get() { curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 6 --retry-all-errors --max-time 15 "$base/$1"; }
+          get '' > /tmp/cs9618-home.html
+          grep -Fq 'id="desk-heading"' /tmp/cs9618-home.html
+          get 'calendar-plan.html' > /tmp/cs9618-calendar.html
+          grep -Fq 'Calendar plan' /tmp/cs9618-calendar.html
+          get 'mark-schemes/' > /tmp/cs9618-reader.html
+          grep -Fq 'Mark Scheme Reader' /tmp/cs9618-reader.html
+          get 'papers/9618-42-mj-2026.html' > /tmp/cs9618-paper.html
+          grep -Fq 'id="q1-scheme"' /tmp/cs9618-paper.html
+          get 'assets/js/mark-scheme-reader.mjs' > /tmp/cs9618-reader.mjs
+          grep -Fq 'mark-scheme-core.mjs' /tmp/cs9618-reader.mjs

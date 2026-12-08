@@ -1,0 +1,134 @@
+{
+  "id": "studio-foundations-theory",
+  "title": "Workshop sprint: data, CPU and SQL",
+  "origin": "ai",
+  "provenance": "studio-original",
+  "paper": "paper-1",
+  "topics": [
+    "communication",
+    "databases",
+    "hardware",
+    "info-rep",
+    "processor"
+  ],
+  "durationMin": 20,
+  "totalMarks": 9,
+  "description": "A short original Study Desk practice set. Not a Cambridge or teacher paper.",
+  "instructions": "Work through the questions, then use the independent practice guide to review. This is not an official paper.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "marks": 1,
+      "topic": "info-rep",
+      "text": "An uncompressed monochrome sign has 24 rows of 40 pixels, at 1 bit per pixel. Excluding all metadata and padding, how many bytes need to be stored?",
+      "answer": 120,
+      "explanation": "24 × 40 = 960 bits. Divide by 8 to get 120 bytes."
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "marks": 1,
+      "topic": "processor",
+      "text": "ACC begins at 0. Execute `LDM #11`, then `SUB #4`, then `ADD #2`. What denary value is in ACC?",
+      "answer": 9,
+      "explanation": "11 − 4 + 2 = 9. These are immediate values; no memory lookups apply."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "marks": 1,
+      "topic": "hardware",
+      "text": "A room lamp should turn on only when it is both dark and occupied. Treat dark and occupied as input bits. Which gate expresses this directly?",
+      "options": [
+        {
+          "id": "A",
+          "text": "OR"
+        },
+        {
+          "id": "B",
+          "text": "XOR"
+        },
+        {
+          "id": "C",
+          "text": "AND"
+        },
+        {
+          "id": "D",
+          "text": "NAND"
+        }
+      ],
+      "answer": "C",
+      "explanation": "AND outputs 1 only for the row where both inputs are 1."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "marks": 1,
+      "topic": "databases",
+      "text": "Each Bike row has a unique code and has one HomeStation. A station may have many bikes. Which attribute on Bike should reference the Station table?",
+      "options": [
+        {
+          "id": "A",
+          "text": "BikeCode"
+        },
+        {
+          "id": "B",
+          "text": "HomeStation"
+        },
+        {
+          "id": "C",
+          "text": "The count of bikes"
+        },
+        {
+          "id": "D",
+          "text": "The time the bike was checked"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Store the key of the referenced Station on the many side; BikeCode identifies the bike itself."
+    },
+    {
+      "id": "q5",
+      "type": "text",
+      "marks": 3,
+      "topic": "databases",
+      "text": "The `Booking` table has columns `Room`, `DayName` and `Hours`. Write a query that returns `Room` and `Hours` for bookings on Monday with at least two hours, ordered by `Hours` from longest to shortest.",
+      "answer": [
+        {
+          "text": "Select Room and Hours FROM Booking.",
+          "marks": 1
+        },
+        {
+          "text": "Filter with both DayName = 'Monday' and Hours >= 2.",
+          "marks": 1
+        },
+        {
+          "text": "ORDER BY Hours DESC.",
+          "marks": 1
+        }
+      ],
+      "selfMark": true,
+      "explanation": "One version: `SELECT Room, Hours FROM Booking WHERE DayName = 'Monday' AND Hours >= 2 ORDER BY Hours DESC;`."
+    },
+    {
+      "id": "q6",
+      "type": "text",
+      "marks": 2,
+      "topic": "communication",
+      "text": "Two devices on a wired local network send frames through a switch. Explain what a switch learns and how it uses that information to decide where to send a later frame.",
+      "answer": [
+        {
+          "text": "Learns the source MAC address and associates it with the incoming port.",
+          "marks": 1
+        },
+        {
+          "text": "Checks the destination MAC address and forwards to the corresponding port when it knows that association.",
+          "marks": 1
+        }
+      ],
+      "selfMark": true,
+      "explanation": "Avoid describing the switch as a router. The learned destination may not yet be known; flooding is possible in that case."
+    }
+  ]
+}

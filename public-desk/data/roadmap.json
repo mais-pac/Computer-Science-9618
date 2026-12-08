@@ -1,0 +1,118 @@
+{
+  "sample": {
+    "papersPerComponent": 33,
+    "first": "May/June 2021",
+    "last": "May/June 2026",
+    "questions": 521
+  },
+  "topics": [
+    {
+      "id": "info-rep",
+      "readiness": "Keep warm",
+      "focus": "Encode a number, a letter, a pixel and a sound sample. Practise fixed-width signed numbers, file sizes and when lossless compression is necessary.",
+      "check": "Convert −25 to 8-bit two’s complement and back. Calculate a bitmap’s size in bytes, showing where bits become bytes.",
+      "worked": "9618-11-mj-2026#q1",
+      "share": 17.4,
+      "papers": 33
+    },
+    {
+      "id": "hardware",
+      "readiness": "Next · build on gates",
+      "focus": "Turn the gates you know into a three-input circuit. Then learn memory versus storage, input/output devices and the sensor → processor → actuator loop.",
+      "check": "From a thermostat example, name what measures, what decides and what acts. For a circuit, predict all eight rows before toggling any inputs.",
+      "worked": "9618-12-mj-2026#q6",
+      "share": 17.3,
+      "papers": 33
+    },
+    {
+      "id": "processor",
+      "readiness": "Next · hardware to instructions",
+      "focus": "Sketch the CPU, memory and buses. Copy the instruction address from PC to MAR, fetch the instruction into MDR, and copy it to CIR. Then study decode and execute, addressing modes and masks.",
+      "check": "Trace one direct load and one immediate load. Explain aloud why an address is not the value stored there.",
+      "worked": "9618-11-mj-2026#q3",
+      "share": 14.2,
+      "papers": 32
+    },
+    {
+      "id": "databases",
+      "readiness": "High priority",
+      "focus": "Model a library with Student, Book and Loan tables. Practise primary/foreign keys and relationships, 1NF–3NF and SQL filters, joins, groups and aggregates.",
+      "check": "For two joined tables, label which owns each field, predict the rows on paper, then write the query. Explain which dependency each normal form removes.",
+      "worked": "9618-11-mj-2026#q4",
+      "share": 18.2,
+      "papers": 33
+    },
+    {
+      "id": "system-software",
+      "readiness": "Build on the CPU model",
+      "focus": "Separate what runs your program from what translates it. Learn OS resource management, utilities, compiler/interpreter/assembler and IDE tools.",
+      "check": "Compare compiler and interpreter on the same two criteria. Write one job each for memory, processor, file and device management.",
+      "worked": "9618-12-mj-2026#q7",
+      "share": 10.2,
+      "papers": 29
+    },
+    {
+      "id": "communication",
+      "readiness": "Follow the data",
+      "focus": "Start with two devices, a switch and a router. Draw where traffic goes; add LAN/WAN, client–server and peer-to-peer, addressing and the role of each protocol.",
+      "check": "Explain what the switch does inside a LAN and what the router does between networks; name the effect of buffering for a live stream.",
+      "worked": "9618-11-mj-2026#q7",
+      "share": 9.9,
+      "papers": 24
+    },
+    {
+      "id": "security",
+      "readiness": "Short recurring drills",
+      "focus": "Distinguish threats, privacy, protection, validation and verification. For each security measure explain which risk it reduces and how.",
+      "check": "Give one acceptable-but-incorrect input. Write a validation check and a separate verification step that would detect different problems.",
+      "worked": "9618-12-mj-2026#q2",
+      "share": 7.6,
+      "papers": 22
+    },
+    {
+      "id": "ethics",
+      "readiness": "Short recurring drills",
+      "focus": "Apply copyright, licence terms and professional conduct to cases. Compare open source and proprietary software by permitted actions, not just price.",
+      "check": "For an app reusing someone’s code, identify the stakeholder, the permission needed and one practical consequence.",
+      "worked": "9618-11-mj-2026#q2",
+      "share": 5.2,
+      "papers": 19
+    },
+    {
+      "id": "algorithms",
+      "readiness": "Start alongside theory",
+      "focus": "Turn words into input → process → output. Break the task into smaller operations, sketch a flowchart, and dry-run it with a trace table.",
+      "check": "Trace a linear search with a match at the last index and with no match. Then show where the search range changes in a sorted binary search.",
+      "worked": "9618-21-mj-2026#q8",
+      "share": 20.9,
+      "papers": 32
+    },
+    {
+      "id": "programming",
+      "readiness": "Highest practice priority",
+      "focus": "Write tiny programs from day one: assignment and output → IF → loops → strings → parameters → sequential text files. Add one feature at a time.",
+      "check": "Write an unseen loop that reads, filters and totals; test equality, first/last iteration and immediate stop. Add function and file variants when ready.",
+      "worked": "9618-21-mj-2026#q6",
+      "share": 49.8,
+      "papers": 33
+    },
+    {
+      "id": "data-types",
+      "readiness": "Build on loops",
+      "focus": "Choose types by the value and operations. Move from arrays to records, then draw the fields and pointers for stacks, circular queues and linked lists.",
+      "check": "Trace a push/pop and an enqueue across wrap-around. Show contents and pointer updates separately, and handle full and empty cases.",
+      "worked": "9618-21-mj-2026#q7",
+      "share": 20.5,
+      "papers": 32
+    },
+    {
+      "id": "software-dev",
+      "readiness": "Use on every program",
+      "focus": "Learn lifecycle choices, maintenance, structure charts and state transitions. Classify errors and build test plans with input, expected result and purpose.",
+      "check": "For range 10–20 inclusive, give normal, boundary and invalid tests; then explain one situation where iterative development is a better fit.",
+      "worked": "9618-22-mj-2026#q1",
+      "share": 8.8,
+      "papers": 24
+    }
+  ]
+}

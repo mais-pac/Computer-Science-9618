@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-edition="links"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar plan · CS9618 Study Desk</title>
+<meta name="description" content="A 30-minute-per-study-day plan to Paper 1 on May 10, 2027, with a short bridge to Paper 2.">
+<script src="assets/js/store.js"></script>
+<link rel="icon" href="assets/img/study-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/workspace.css">
+</head>
+<body data-page="calendar-plan">
+<header id="nav"></header>
+<main id="main-content" tabindex="-1" class="wrap desk-workspace">
+  <header class="workspace-hero calendar-hero">
+    <div><p class="kicker">STUDY TOOLS / CALENDAR PLAN</p><h1 class="site-display">Small steps<br><em>to exam day.</em></h1><p>One focused, 30-minute block per study day. Work toward Paper 1 while keeping your programming skills warm for Paper 2.</p></div>
+    <div class="calendar-exams"><article><time datetime="2027-05-10">10<small>MAY</small></time><div><span class="kicker">MONDAY · AM · 2027</span><h2>Paper 1</h2><p>The main plan ends here.</p></div></article>
+      <article><time datetime="2027-05-13">13<small>MAY</small></time><div><span class="kicker">THURSDAY · AM · 2027</span><h2>Paper 2</h2><p>A short optional bridge follows Paper 1.</p></div></article></div>
+  </header>
+  <section class="workspace-surface calendar-now" aria-label="Your next study block" id="calendar-next"></section>
+  <section id="calendar" aria-labelledby="calendar-title" class="workspace-section">
+    <div class="workspace-head"><div><p class="kicker">YOUR 25-WEEK ROUTE</p><h2 id="calendar-title">This week, one day at a time</h2><p>Mon–Thu and Sat by default. Friday and Sunday are catch-up or rest. If you join late, start with the current week rather than trying to make up every earlier session.</p></div><div class="workspace-actions"><button class="btn" type="button" id="calendar-export">Download calendar (.ics)</button><a class="btn btn-ghost" href="progress.html">View progress →</a></div></div>
+    <div id="calendar-ui"></div>
+    <p class="small workspace-muted">Calendar export uses all-day entries, so it does not assume a study time or an exact exam start time.</p>
+    <noscript><p>Enable JavaScript to view and check off the dated plan, or start with the <a href="study-plan.html">AS roadmap</a>.</p></noscript>
+  </section>
+  <section class="workspace-section" id="paper-2-bridge" aria-labelledby="bridge-title"><div class="workspace-head"><div><p class="kicker">AFTER PAPER 1 · OPTIONAL</p><h2 id="bridge-title">A short Paper 2 bridge</h2><p>Two lighter blocks, separate from your Paper 1 completion count.</p></div></div><div class="bridge-grid" id="calendar-bridge"></div></section>
+</main>
+<footer class="footer"><div class="wrap"><span>CS9618 Study Desk · Make the time count</span><a href="study-plan.html">AS roadmap</a></div></footer>
+<script src="assets/js/calendar-weeks.js"></script><script src="assets/js/calendar-core.js"></script><script src="assets/js/calendar-plan.js"></script><script src="assets/js/app.js"></script>
+
+</body></html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-edition="links"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Start Cambridge 9618 without IGCSE Computer Science. Follow a visual AS-first study plan with a live trace, topic guides, exam technique and a practice log.">
+  <title>AS AS roadmap · CS9618 Study Desk</title>
+  <script src="assets/js/store.js"></script>
+  <link rel="icon" href="assets/img/study-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/desk.css">
+  <link rel="stylesheet" href="assets/css/study-plan.css">
+</head>
+<body class="desk study-plan" data-page="study-plan">
+<header id="nav"></header>
+<main id="main-content" class="plan-wrap" tabindex="-1">
+  <a class="plan-back" href="index.html">← Study Desk</a>
+  <section class="plan-hero" aria-labelledby="plan-title">
+    <div class="plan-intro">
+      <p class="plan-kicker"><span></span> Cambridge 9618 <i></i> AS master plan</p>
+      <h1 id="plan-title" class="site-display">Computer Science<br><em>from scratch.</em></h1>
+      <p class="plan-lead">You already have two footholds: data representation and logic gates. Build from those into how a computer runs a program, then write and trace your own. No IGCSE course to catch up on first.</p>
+      <div class="plan-actions"><a class="btn btn-primary" href="#start">Start the first lesson <span aria-hidden="true">↓</span></a><a class="btn" href="#roadmap">See the 25-week plan</a><a class="btn btn-ghost" href="calendar-plan.html">Open the dated Calendar plan →</a></div>
+      <p class="plan-hero-note"><strong>This year: aim for an A at AS.</strong> Papers 3 and 4 come later, on the path to A*.</p>
+    </div>
+    <aside class="today-card" aria-labelledby="today-title">
+      <div class="today-top"><span>SESSION 01</span><span>35 MIN · BEGINNER</span></div>
+      <h2 id="today-title">Your first lesson</h2>
+      <ol>
+        <li><span>01</span><div><a href="#foundation">Connect the ideas you know</a><small>Bits → logic → running instructions</small></div><time datetime="PT10M">10m</time></li>
+        <li><span>02</span><div><a href="#first-trace">Trace your first program</a><small>Predict what the computer will output</small></div><time datetime="PT15M">15m</time></li>
+        <li><span>03</span><div><a href="pseudocode.html?example=first-trace">Change one input and run it</a><small>Check what happens at the boundary</small></div><time datetime="PT10M">10m</time></li>
+      </ol>
+      <p>Stop when you can explain the result without notes. For your 30-minute schedule, use the Calendar plan.</p>
+    </aside>
+  </section>
+
+  <div class="plan-paper-strip" aria-label="What to study this year">
+    <div><span class="plan-paper-no">P1</span><div><b>Theory fundamentals</b><small>Sections 1–8 · 90 min · 75 marks</small></div></div>
+    <div><span class="plan-paper-no">P2</span><div><b>Problem-solving &amp; programming</b><small>Sections 9–12 · 120 min · 75 marks · pseudocode</small></div></div>
+    <a href="#targets">How AS leads to A Level <span aria-hidden="true">↘</span></a>
+  </div>
+
+  <nav class="plan-jumps" aria-label="On this study plan">
+    <a href="#start">Start here</a><a href="#roadmap">Roadmap</a><a href="#topics">12 topics</a><a href="#technique">Exam technique</a><a href="#targets">Targets &amp; log</a><a href="#resources">Resources</a>
+  </nav>
+
+  <section class="plan-section" id="start" aria-labelledby="start-title">
+    <header class="plan-head"><p class="plan-kicker">01 / Foundations</p><h2 id="start-title">One model for the whole subject</h2><p>A computer represents information as bits. Gates act on those bits. The processor uses circuits to execute instructions that read and change data. A program is the instructions we want it to follow.</p></header>
+    <ol class="foundation-map" id="foundation" aria-label="From bits to programs">
+      <li><span>01</span><div><b>Represent</b><p>Bits encode values. <code>0000 0111</code> can represent the number 7.</p><a href="#topic-info-rep">Refresh representation</a></div></li>
+      <li><span>02</span><div><b>Decide</b><p>Gates combine conditions. A device can act when a reading passes a limit.</p><a href="logic-gates.html">Try it in the Logic Gate Lab</a></div></li>
+      <li><span>03</span><div><b>Execute</b><p>The CPU fetches instructions from memory. Its registers hold values it is using now.</p><a href="#topic-processor">Learn the CPU next</a></div></li>
+      <li><span>04</span><div><b>Program</b><p>Use inputs, decisions and loops to tell the computer what to do with those values.</p><a href="#first-trace">Trace an example below</a></div></li>
+    </ol>
+    <article class="plan-trace" id="first-trace" aria-labelledby="trace-title">
+      <div class="trace-intro"><div><p class="plan-kicker">YOUR FIRST PROGRAM</p><h3 id="trace-title">Sum only readings of 5 or more</h3><p>Read three integers. Add a reading to <code>Total</code> only when it meets the rule. What is the output for <b>7, 3, 10</b>?</p></div><a class="btn btn-sm" href="pseudocode.html?example=first-trace">Run this exact example ↗</a></div>
+      <div class="trace-example">
+        <div class="plan-code" tabindex="0" role="region" aria-label="Cambridge pseudocode for the first trace"><pre><code><span>DECLARE I, Reading, Total : INTEGER</span>
+<span data-line="init">Total ← 0</span>
+<span>FOR I ← 1 TO 3</span>
+<span data-line="read">    INPUT Reading</span>
+<span data-line="test">    IF Reading &gt;= 5 THEN</span>
+<span data-line="add">        Total ← Total + Reading</span>
+<span>    ENDIF</span>
+<span>NEXT I</span>
+<span data-line="output">OUTPUT Total</span></code></pre></div>
+        <div class="plan-trace-data"><table><caption>Trace after each pass</caption><thead><tr><th scope="col">Pass</th><th scope="col">Input</th><th scope="col">Add?</th><th scope="col">Total</th></tr></thead><tbody>
+          <tr data-step="0"><th scope="row">Start</th><td>—</td><td>—</td><td>0</td></tr>
+          <tr data-step="1"><th scope="row">1</th><td>7</td><td>Yes</td><td>7</td></tr>
+          <tr data-step="2"><th scope="row">2</th><td>3</td><td>No</td><td>7</td></tr>
+          <tr data-step="3"><th scope="row">3</th><td>10</td><td>Yes</td><td>17</td></tr>
+          <tr data-step="4"><th scope="row">Output</th><td>—</td><td>—</td><td>17</td></tr>
+        </tbody></table><div class="plan-trace-controls" hidden=""><button class="btn btn-sm" type="button" id="trace-prev">Previous</button><button class="btn btn-primary btn-sm" type="button" id="trace-next">Next step →</button><button class="btn btn-sm" type="button" id="trace-reset">Restart</button></div>
+        <output id="plan-trace-status" aria-live="polite" hidden=""></output></div>
+      </div>
+      <details class="trace-transfer"><summary>Try a boundary: change 3 to 5</summary><p><code>&gt;=</code> includes equality, so all three readings now qualify and the output is 22. If the question had said “more than 5”, you would use <code>&gt;</code> and the output would stay 17. <code>←</code> changes a value; it is not a comparison.</p></details>
+    </article>
+  </section>
+
+  <section class="plan-section" id="roadmap" aria-labelledby="roadmap-title">
+    <header class="plan-head"><p class="plan-kicker">02 / Roadmap</p><h2 id="roadmap-title">Two tracks. Six checkpoints.</h2><p>A rolling plan, not a countdown. Start with Week 1 and fit the phases to your confirmed exam dates. Keep one Paper 2 session every week, even while learning theory.</p></header>
+    <ol class="plan-phases">
+      <li><span class="phase-dot" aria-hidden="true">01</span><span class="phase-weeks">Weeks 1–2</span><h3>Start from what you know</h3><p><b>P1</b> Refresh bits, signed numbers, file sizes and gates. Draw CPU, memory and storage.</p><p><b>P2</b> Trace input, assignment, an IF and a small loop.</p><p class="phase-result"><strong>Move on when:</strong> you can write and trace the first program unaided.</p></li>
+      <li><span class="phase-dot" aria-hidden="true">02</span><span class="phase-weeks">Weeks 3–7</span><h3>Build the core</h3><p><b>P1</b> Hardware, the fetch–decode–execute cycle, and database keys and relationships.</p><p><b>P2</b> Decisions, loops, trace tables and one-dimensional arrays.</p><p class="phase-result"><strong>Move on when:</strong> you can draw a CPU sketch and trace three loop passes.</p></li>
+      <li><span class="phase-dot" aria-hidden="true">03</span><span class="phase-weeks">Weeks 8–12</span><h3>Put the pieces to work</h3><p><b>P1</b> Assembly, SQL and normalisation, system software, security and integrity.</p><p><b>P2</b> Search/sort, strings, records, stacks, queues and linked lists.</p><p class="phase-result"><strong>Move on when:</strong> you can write a join, dry-run a search and explain a queue pointer.</p></li>
+      <li><span class="phase-dot" aria-hidden="true">04</span><span class="phase-weeks">Weeks 13–17</span><h3>Finish the AS syllabus</h3><p><b>P1</b> Communication and ethics, plus spaced practice of the earlier topics.</p><p><b>P2</b> Procedures, functions, files, testing and development. Try one full paper untimed.</p><p class="phase-result"><strong>Move on when:</strong> all 12 sections have been attempted and you know your weakest two.</p></li>
+      <li><span class="phase-dot" aria-hidden="true">05</span><span class="phase-weeks">Weeks 18–22</span><h3>Practise under time</h3><p><b>P1</b> One 90-minute paper, marked against its matching scheme.</p><p><b>P2</b> One 120-minute paper, or alternate full papers if school workload is high.</p><p class="phase-result"><strong>Look for:</strong> fewer repeat errors and a trend toward 55/75 on fresh papers.</p></li>
+      <li><span class="phase-dot" aria-hidden="true">06</span><span class="phase-weeks">Weeks 23–25</span><h3>Close the last gaps</h3><p><b>P1</b> Redraw diagrams and make cause and effect clear in explanations.</p><p><b>P2</b> Rehearse traces and code on paper, then sit a fresh timed mock in each component.</p><p class="phase-result"><strong>Aim for:</strong> 60/75 on each in practice. Leave the last day for light review and sleep.</p></li>
+    </ol>
+    <aside class="plan-routine" aria-labelledby="week-title">
+      <div><p class="plan-kicker">A WEEK YOU CAN REPEAT</p><h3 id="week-title">Start with four short sessions</h3><p>Use two for theory and two for pseudocode. Add a mixed practice block on the weekend when you can; replace it with a full paper once you have covered the syllabus. If you fall behind, do fewer papers rather than skipping a topic.</p></div>
+      <ol><li><b>5 min</b> Recall without notes</li><li><b>10 min</b> Learn one example</li><li><b>15 min</b> Try a new question</li><li><b>5 min</b> Mark it and schedule a redo</li></ol>
+    </aside>
+    <details class="plan-evidence"><summary><span><strong>Six steps from your first line of code</strong><small>Use this ladder for the Paper 2 part of the plan.</small></span><span class="topic-icon" aria-hidden="true"></span></summary>
+      <div class="evidence-body"><ol class="plan-coding-ladder">
+        <li><strong>Variables and output.</strong> Read two lengths and output their sum.</li>
+        <li><strong>Decisions.</strong> Read a mark and output whether it is at or above a stated pass mark.</li>
+        <li><strong>Loops.</strong> Count accepted readings; try a stop value as the very first input.</li>
+        <li><strong>Strings and arrays.</strong> Find the first match in an array and handle “not found” without reading past the end.</li>
+        <li><strong>Subroutines.</strong> Turn your search into a function and call it with a test case.</li>
+        <li><strong>Records and files.</strong> Read a line at a time, update a count and handle an empty file.</li>
+      </ol><a href="pseudocode.html">Practise in the pseudocode lab →</a></div>
+    </details>
+  </section>
+
+  <section class="plan-section" id="topics" aria-labelledby="topics-title">
+    <header class="plan-head"><p class="plan-kicker">03 / What to learn</p><h2 id="topics-title">The 12 AS sections</h2><p>Open a topic for a visual example, a test you can do without notes, and the full skill checklist from your uploaded plan. Tick a skill after you can use it, not just after watching a lesson.</p></header>
+    <div class="mastery-meter" id="mastery-meter" hidden=""><label for="mastery-progress">Checks passed <b id="mastery-count">0 of 12</b></label><progress id="mastery-progress" value="0" max="12">0 of 12</progress><small id="mastery-status" aria-live="polite">Saved on this browser</small><p id="mastery-skill-total">0 skills checked</p></div>
+    <div class="topic-tracks">
+<!-- plan:topics:start -->
+<!-- plan:topics:end -->
+    </div>
+    <details class="plan-evidence" id="evidence">
+      <summary><span><strong>Why this order?</strong><small>See what the historical analysis says, and what it doesn’t.</small></span><span class="topic-icon" aria-hidden="true"></span></summary>
+      <div class="evidence-body"><p>The supplied dashboard tags <strong>521 AS questions across 66 variants</strong>, May/June 2021 to May/June 2026. When a question has multiple tags, split marks divide its marks across those tags. The bars show historical shares on a 0–50% scale, not predicted marks.</p>
+        <div class="evidence-take"><p><strong>Paper 1:</strong> databases, representation, hardware and processors account for about 67% of split marks in this sample. Revisit them often; still cover all eight sections.</p><p><strong>Paper 2:</strong> programming accounts for about half the marks. With algorithms and data structures, it accounts for about 91%. Learn these together by writing and tracing code.</p></div>
+        <div class="plan-charts">
+<!-- plan:shares:start -->
+<!-- plan:shares:end -->
+        </div>
+        <p class="plan-muted">The topic tags are from the uploaded analysis, not Cambridge’s official specification or a guarantee of what will appear next.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="plan-section" id="technique" aria-labelledby="technique-title">
+    <header class="plan-head"><p class="plan-kicker">04 / Exam technique</p><h2 id="technique-title">Turn understanding into marks</h2><p>Read the command word before writing. A definition names the idea; an explanation says how it causes an effect in this scenario.</p></header>
+    <div class="plan-techniques">
+      <article><p class="plan-kicker">P1 · EXPLAIN</p><h3>Feature → how → result</h3><p>Instead of “RAM is volatile”, write why that matters here: it loses its contents when power is off, so unsaved work is lost.</p><a href="papers/9618-12-mj-2026.html#q6">Practise with a hardware question →</a></article>
+      <article><p class="plan-kicker">P1 · CALCULATE / COMPARE</p><h3>Write the units first</h3><p>For file sizes, write bits alongside the calculation and convert once at the end. When comparing devices, compare the same property on both sides.</p><a href="papers/9618-12-mj-2026.html#q4">See a worked calculation →</a></article>
+      <article><p class="plan-kicker">P2 · TRACE</p><h3>One change at a time</h3><p>Copy the starting state. Follow only the lines that execute. Write down updated values and output as soon as they happen; don’t guess the final row.</p><a href="papers/9618-22-on-2023.html#q5">Try an actual trace table →</a></article>
+      <article><p class="plan-kicker">P2 · WRITE</p><h3>Plan → code → test</h3><p>Write the interface and one pass first. Add the loop, then test a boundary and an empty or immediate-stop case where applicable. Use the insert for exact functions.</p><a href="pseudocode.html">Open the pseudocode lab →</a></article>
+    </div>
+    <aside class="error-loop"><div><h3>Keep a short error log</h3><p>Mark with the matching scheme. Record what lost the mark and fix that skill, not just that one answer. Redo from a blank page after 1, 3 and 7 days.</p></div><p><b>Example</b><br>“Counted the sentinel” → “Test for the stop value before updating the count” → try a test where the first input is the sentinel.</p></aside>
+    <p class="examiner-tip"><strong>From the examiner report:</strong> compression can reduce <em>transmission time</em> at a fixed bit rate. It does not increase the connection’s bit rate. For logic gates, describe when the output is 1 <em>and</em> what happens in every other case. <a href="https://www.cambridgeinternational.org/Images/673617-june-2024-examiner-report.pdf" target="_blank" rel="noopener noreferrer">June 2024 examiner report ↗</a></p>
+  </section>
+
+  <section class="plan-section" id="targets" aria-labelledby="targets-title">
+    <header class="plan-head"><p class="plan-kicker">05 / Targets &amp; progress</p><h2 id="targets-title">Aim for repeatable marks</h2><p>Build from untimed understanding to timed, closed-book practice. Use both papers to judge readiness; don’t let a strong Paper 1 hide a gap in programming.</p></header>
+    <aside class="plan-mock-link"><div><p class="plan-kicker">PAPER 1 CHECKPOINT</p><h3>Try an original theory sprint</h3><p>Use this 20-minute Study Desk set to find what needs another pass.</p></div><a class="btn btn-primary" href="exam.html?id=studio-foundations-theory">Open theory sprint →</a></aside>
+    <div class="plan-score-grid">
+      <article class="score-card"><p class="plan-kicker">PRACTICE LADDER · EACH PAPER</p><ol class="score-ladder"><li><b>40<span>/75</span></b><span>First full attempt, untimed. Find gaps.</span></li><li><b>55<span>/75</span></b><span>Timed practice. Improve your last three fresh attempts.</span></li><li><b>60<span>/75</span></b><span>Stretch target for both papers, closed book.</span></li></ol><p>90 minutes for P1 and 120 for P2. Rough guides: 1.2 and 1.6 minutes per mark respectively, before setting review time aside.</p></article>
+      <article class="score-card"><p class="plan-kicker">THIS YEAR → LATER</p><h3>AS A now. A Level A* later.</h3><p>AS tops out at <strong>A</strong>. In June 2026 the published AS A thresholds for the three P1+P2 combinations were <strong>99, 99 and 109 out of 150</strong>. That is historical context, not your future cutoff.</p><p>For full A Level you’ll add advanced theory (P3) and practical programming (P4). A* is awarded for the <strong>combined result</strong> against the threshold for your route. Confirm your variant and carry-forward eligibility with your exams officer.</p><a href="https://www.cambridgeinternational.org/Images/761508-computer-science-9618-june-2026-grade-threshold-table.pdf" target="_blank" rel="noopener noreferrer">See the official threshold table ↗</a></article>
+    </div>
+    <details class="plan-evidence"><summary><span><strong>After the AS exams</strong><small>Keep this for next year. It is not part of this year’s workload.</small></span><span class="topic-icon" aria-hidden="true"></span></summary><div class="evidence-body"><ol><li><strong>Confirm the entry route.</strong> Ask your exams officer which AS marks can be carried forward and by when. Review your AS error log to choose the skills to keep practising.</li><li><strong>Start two new tracks.</strong> For P3, explain advanced theory from diagrams and examples. For P4, choose a permitted language with your teacher and build small programs that read data, use classes where required, and produce test evidence.</li><li><strong>Practise the actual conditions.</strong> Start with short tasks, then sit fresh P3 and P4 mocks. For P4, rehearse the code and evidence workflow on a computer without internet access.</li></ol><p><a href="past-papers.html#paper-3">Paper 3 examples</a> · <a href="past-papers.html#paper-4">Paper 4 examples and candidate files</a></p></div></details>
+    <div id="plan-log" class="plan-log" hidden="">
+      <div class="log-heading"><div><h3>Timed paper log</h3><p>Only compare complete, closed-book papers here. Everything stays on this browser.</p></div><p id="plan-log-summary" aria-live="polite"></p></div>
+      <form id="plan-score-form" class="score-form">
+        <label>Paper<select name="paper" required=""><option value="1">Paper 1</option><option value="2">Paper 2</option></select></label>
+        <label>Paper code<input name="ref" type="text" required="" maxlength="38" placeholder="9618/21 M/J/24"></label>
+        <label>Score /75<input name="score" type="number" min="0" max="75" step="1" required="" inputmode="numeric" placeholder="52"></label>
+        <label>One thing to fix<input name="fix" type="text" required="" maxlength="150" placeholder="Test EOF before reading"></label>
+        <button type="submit" class="btn btn-primary">Log attempt</button>
+      </form>
+      <p id="plan-log-message" class="plan-muted" role="status"></p>
+      <ol id="plan-log-entries" class="log-entries"></ol>
+    </div>
+  </section>
+
+  <section class="plan-section plan-resource-section" id="resources" aria-labelledby="resources-title">
+    <header class="plan-head"><p class="plan-kicker">06 / Resource shelf</p><h2 id="resources-title">Use one resource at each step</h2><p>Learn from one example, then close it and try a question. More tabs are not more practice.</p></header>
+    <div class="resource-shelf">
+      <article><h3>Learn</h3><p>Watch one short explanation. Pause and predict the next step, then explain it from memory.</p><ul><li><a href="https://www.youtube.com/@jamesganleongyi" target="_blank" rel="noopener noreferrer">James Gan’s video lessons ↗</a></li><li><a href="https://www.youtube.com/watch?v=wFnB35JD1aU" target="_blank" rel="noopener noreferrer">James Gan · Logic gates ↗</a></li><li><a href="https://www.youtube.com/playlist?list=PLaxAmCZMlFC121DjWcHqi4b1LYUp8Vmcd" target="_blank" rel="noopener noreferrer">Erb Computer Science AS playlist ↗</a></li><li><a href="notes.html">Review study notes →</a></li></ul></article>
+      <article><h3>Try</h3><p>Attempt a fresh question before checking the matching mark scheme. Change one test case and predict again.</p><ul><li><a href="questions.html?source=cambridge">AS topical question bank</a></li><li><a href="past-papers.html#paper-1">Paper 1 walkthroughs</a></li><li><a href="past-papers.html#paper-2">Paper 2 walkthroughs and inserts</a></li><li><a href="logic-gates.html">Logic Gate Lab</a> · <a href="pseudocode.html">Pseudocode lab</a></li></ul></article>
+      <article><h3>Check</h3><p>Use Cambridge for what to learn and how marks were awarded. Use the analysis to prioritise practice, not predict the exam.</p><ul><li><a href="https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf" target="_blank" rel="noopener noreferrer">Cambridge 2027–2029 syllabus ↗</a></li><li><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/" target="_blank" rel="noopener noreferrer">Cambridge papers and examiner reports ↗</a></li><li><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-advanced/cambridge-international-as-and-a-levels/grade-threshold-tables/" target="_blank" rel="noopener noreferrer">Official grade thresholds ↗</a></li></ul></article>
+    </div>
+    <details class="plan-evidence"><summary><span><strong>Your textbook copies</strong><small>Optional reading when a topic needs more explanation.</small></span><span class="topic-icon" aria-hidden="true"></span></summary><div class="evidence-body"><ul></ul><p>Use the syllabus for your exam series to decide what to read.</p></div></details>
+    <p class="plan-muted">Adapted from , the historical analysis and the official syllabus. Drive links keep their existing permissions. The roadmap is a recommendation, not a published exam schedule.</p>
+  </section>
+</main>
+<footer class="desk-footer"><div class="desk-wrap"><span><b>CS9618 Study Desk</b> · Independent Cambridge 9618 revision</span><a href="#main-content">Back to top ↑</a></div></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/study-plan.js"></script>
+
+</body></html>

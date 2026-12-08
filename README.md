@@ -184,16 +184,9 @@ npm run serve     # local web server on :8080
 
 ---
 
-## Hosting it on GitHub Pages (so it is on your phone too)
+## Hosting the public Study Desk on GitHub Pages
 
-The repository includes `.github/workflows/pages.yml`, so:
-
-1. Push the repo (see **PUSH-TO-GITHUB.md**).
-2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Every push to `main` publishes the site at `https://<your-username>.github.io/<repo>/`.
-
-Results are stored per browser, so the phone and the laptop keep separate histories — use
-**Progress → Backup / restore** to move them (small JSON file).
+The Pages workflow publishes a separate static build from reviewed public inputs, not the entire repository. It includes the study tools and the browser-only Mark Scheme Reader. See [GitHub Pages setup](docs/github-pages.md) for the one-time source setting, manual release action, and verification steps.
 
 ---
 

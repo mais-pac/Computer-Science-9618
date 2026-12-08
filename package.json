@@ -2,14 +2,16 @@
   "name": "cs9618-topical-quiz",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal Cambridge 9618 AS Level topical exam platform: every class test, AI mocks, concise notes and pseudocode drills \u2014 offline, no login.",
+  "description": "Personal Cambridge 9618 AS Level topical exam platform: every class test, AI mocks, concise notes and pseudocode drills — offline, no login.",
   "scripts": {
     "build": "node scripts/build-content.js && node scripts/build-private-site.mjs && node scripts/build-public-reader.mjs --worker",
     "test": "node scripts/smoke-test.js",
     "serve": "python3 -m http.server 8080",
     "start": "python3 -m http.server 8080",
     "build:public-reader": "node scripts/build-public-reader.mjs",
-    "test:mark-schemes": "npm run build:public-reader && node --test scripts/test-mark-scheme-reader.mjs"
+    "test:mark-schemes": "npm run build:public-reader && node --test scripts/test-mark-scheme-reader.mjs",
+    "build:pages": "node scripts/build-pages-desk.mjs",
+    "test:pages": "npm run build:pages && node --test scripts/test-pages-desk.mjs"
   },
   "keywords": [
     "9618",
@@ -21,8 +23,10 @@
   ],
   "license": "MIT",
   "devDependencies": {
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
     "jsdom": "^25.0.0",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "sql.js": "1.13.0"
   },
   "engines": {
     "node": ">=22.13.0"
