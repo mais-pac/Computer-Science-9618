@@ -1,10 +1,14 @@
 /* Stage a complete static Study Desk using only reviewed public inputs. */
-import { execFileSync } from 'node:child_process';
-import { copyFile, cp, lstat, mkdir, readFile, rm, rename, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { copyFile, cp, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { stageMarkSchemeRuntime } from './stage-mark-scheme-runtime.mjs';
+import { withNavigation } from './lib/pages-chrome.mjs';
+import { renderArchive } from './lib/pages-archive.mjs';
+import { renderPaper, validatedWalkthroughs } from './lib/pages-papers.mjs';
 const require = createRequire(import.meta.url);
-const { entries, papers } = require('../assets/js/paper-catalog.js');
+const { entries, papers, sessions } = require('../assets/js/paper-catalog.js');
 const { locators } = require('./mark-scheme-markup.js');
 const source = new URL('../public-desk/', import.meta.url);
 const out = 'build/pages-desk';
@@ -23,24 +27,17 @@ const copy = async (url,file) => {
 const esc = value => String(value).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const data = (key,value) => `window.${key} = ${JSON.stringify(value)};\n`;
 
-// Reuse the public reader, not the full classroom site or links-only QA export.
-execFileSync(process.execPath, ['scripts/build-public-reader.mjs'], {stdio:'inherit'});
+// Build only from reviewed Pages data, not preview HTML or any private paper set.
 await rm(out,{recursive:true,force:true});
-await cp('build/public-reader',out,{recursive:true});
-await rename(join(out,'index.html'),join(out,'past-papers.html'));
-const archive = await readFile(join(out,'past-papers.html'),'utf8');
-await write('past-papers.html',archive);
-// Preserve the reader entry point, while keeping a single set of paper pages and runtime assets.
-await write('mark-schemes/index.html',archive.replace(/((?:src|href)=")(assets\/|papers\/|index\.html)/g,'$1../$2'));
-for (const {slug} of entries) {
-  const file = `papers/${slug}.html`;
-  const html = await readFile(join(out,file),'utf8');
-  await write(file,html.replace(/href="\.\.\/index\.html#paper-/g,'href="../past-papers.html#paper-'));
+await mkdir(join(out,'assets','css'),{recursive:true});
+for (const file of ['assets/css/mark-scheme.css','assets/js/mark-scheme-core.mjs','assets/js/mark-scheme-reader.mjs','assets/data/mark-scheme-locators.json']) {
+  await copy(new URL(`../${file}`,import.meta.url),file);
 }
+await stageMarkSchemeRuntime(out);
 
 const assets = [
-  ...['app','bank','desk','logic-lab','pseudocode','study-home','study-plan','studio','workspace'].map(n=>asset(`css/${n}.css`)),
-  ...['store','app','bank','calendar-core','calendar-plan','circuit','exam','logic-core','logic-lab','progress-page','study-home','study-plan','timed-practice'].map(js),
+  ...['app','bank','desk','logic-lab','past-papers','pseudocode','study-home','study-plan','studio','workspace'].map(n=>asset(`css/${n}.css`)),
+  ...['store','app','bank','calendar-core','calendar-plan','circuit','exam','logic-core','logic-lab','paper-page','past-papers','progress-page','study-home','study-plan','timed-practice'].map(js),
   ...['pseudo/editor','pseudo/engine','studio/assembly','studio/sandbox','studio/studio','studio/worker'].map(js),
   asset('img/study-mark.svg'),asset('vendor/micropython/LICENSE')
 ];
@@ -58,7 +55,19 @@ if (!mpSource.includes(exports) || !mpSource.includes('import.meta.url')) throw 
 await write(runtimeFile('micropython.js'),'/* Worker adapter. License: assets/vendor/micropython/LICENSE */\n' +
   mpSource.replace(exports,'async function loadMicroPython').replaceAll('import.meta.url','self.location.href'));
 
-const [topics,roadmap,skills,weeks,bank] = await Promise.all(['topics','roadmap','skills','calendar','bank'].map(json));
+const [topics,roadmap,skills,weeks,bank,editorial] = await Promise.all(['topics','roadmap','skills','calendar','bank','walkthroughs'].map(json));
+const worked = validatedWalkthroughs(editorial,entries);
+const topicsByPaper = new Map();
+for (const q of bank.official) for (const [,slug] of q.variants) {
+  if (!topicsByPaper.has(slug)) topicsByPaper.set(slug,new Map());
+  topicsByPaper.get(slug).set(q.qn,q.topics[0]);
+}
+const archiveTopics = Object.fromEntries([...worked].map(([slug,questions])=>[slug,questions.map(q=>q.topic).join(' ')]));
+for (const [kind,file] of [['all','past-papers.html'],['worked','worked-solutions.html'],['schemes','mark-schemes/index.html']]) {
+  await write(file,renderArchive({kind,entries,sessions,worked,locators,topics:archiveTopics}));
+}
+for (const e of entries) await write(`papers/${e.slug}.html`,renderPaper(e,worked.get(e.slug),topicsByPaper.get(e.slug)));
+
 const plan = roadmap.topics.map(t=>{
   const i = topics.findIndex(([id])=>id===t.id);
   if (i===-1 || !skills[t.id]) throw Error(`Missing guide: ${t.id}`);
@@ -72,7 +81,7 @@ for (const track of tracks) for (const [slug,q] of track.references) {
 await write(js('studio/lessons'),data('StudioLessons',tracks));
 await write(js('calendar-weeks'),data('StudyWeeks',weeks));
 await write(js('logic-examples'),data('LogicExamples',[]));
-await write(js('paper-coverage'),data('PaperCoverage',{walkthroughs:[],publicPdfs:[],sourceGuides:Object.keys(locators)}));
+await write(js('paper-coverage'),data('PaperCoverage',{walkthroughs:[...worked.keys()],sourceGuides:Object.keys(locators)}));
 const ids = ['studio-foundations-theory','studio-foundations-programming'];
 const examples = await Promise.all(ids.map(id=>json(`practice/${id}`)));
 if (examples.some((e,i)=>e.id!==ids[i] || e.provenance!=='studio-original' || !e.questions.length)) throw Error('Unexpected public practice source.');
@@ -95,7 +104,7 @@ const guides = [1,2].map(paper=>`<div class="topic-track"><h3>Paper ${paper}</h3
   return `<details class="plan-topic" id="topic-${esc(t.id)}"><summary><span class="topic-number">§${t.section}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.readiness)}</small></span><span class="topic-icon" aria-hidden="true"></span></summary><div class="topic-body">
   <p>${esc(t.focus)}</p><div class="topic-example"><h4>${esc(example)}</h4><ol>${steps.map(([k,v])=>`<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ol><p>${esc(tip)}</p></div>
   <p class="topic-check"><strong>Can you do this without notes?</strong> ${esc(t.check)}</p>
-  <ul class="topic-links"><li><a href="notes.html?paper=paper-${paper}#${esc(t.fragment)}">Read notes</a></li><li><a href="papers/${esc(slug)}.html#${esc(fragment)}">Paper reference</a></li><li><a href="questions.html?paper=${paper}&amp;topic=${esc(t.id)}">Practise</a></li></ul>
+  <ul class="topic-links"><li><a href="notes.html?paper=paper-${paper}#${esc(t.fragment)}">Read notes</a></li><li><a href="papers/${esc(slug)}.html#${esc(fragment)}">${worked.has(slug)?'Worked example':'Paper reference'}</a></li><li><a href="questions.html?paper=${paper}&amp;topic=${esc(t.id)}">Practise</a></li></ul>
   <details class="topic-skill-detail"><summary>Full skill checklist <span data-skill-count="${esc(t.id)}">${t.checklist.length} skills</span></summary><ul>${t.checklist.map(([id,text])=>`<li><label><input type="checkbox" data-plan-skill="${esc(id)}" hidden><span>${esc(text)}</span></label></li>`).join('')}</ul></details>
   <label class="mastery-check" hidden><input type="checkbox" value="${esc(t.id)}"> I passed this check without notes</label></div></details>`;
 }).join('\n')}</div>`).join('\n');
@@ -107,21 +116,34 @@ for (const name of pages) {
     .replace('<!-- plan:shares:start -->\n<!-- plan:shares:end -->',shares);
   if (name==='notes') html = html.replace('<div id="notes"></div>',`<div id="notes">${paperNotes.map((note,i)=>`<section class="card"><h2>Paper ${i+1} · ${esc(note.title)}</h2>${note.html}</section>`).join('')}</div>`);
   if (name==='study-plan' && !html.includes('data-plan-skill=')) throw Error('AS roadmap templates did not populate.');
-  await write(`${name}.html`,html);
+  await write(`${name}.html`,withNavigation(html,name));
 }
 const rows = Object.keys(papers).map(key=>{
   const group = entries.filter(e=>e.paper===Number(key));
   const supported = group.filter(e=>locators[e.slug]);
+  const solutions = group.filter(e=>worked.has(e.slug));
   const questions = supported.reduce((n,e)=>n+locators[e.slug].questions.length,0);
-  return `<tr><th scope="row"><a href="past-papers.html#paper-${key}">Paper ${key} · ${esc(papers[key].title)}</a></th><td>${group.length}</td><td>${supported.length}</td><td>${questions}</td></tr>`;
+  return `<tr><th scope="row"><a href="past-papers.html?paper=${key}">Paper ${key} · ${esc(papers[key].title)}</a></th><td>${group.length}</td><td>${solutions.length}</td><td>${supported.length}</td><td>${questions}</td></tr>`;
 }).join('\n');
-await write('analysis.html',`<!doctype html><html lang="en" data-theme="light" data-edition="links"><head>
+await write('analysis.html',withNavigation(`<!doctype html><html lang="en" data-theme="light" data-edition="links"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper coverage · CS9618 Study Desk</title>
 <script src="assets/js/store.js"></script><link rel="icon" href="assets/img/study-mark.svg"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/workspace.css"></head>
 <body data-page="analysis"><header id="nav"></header><main class="wrap desk-workspace" id="main-content" tabindex="-1">
 <header class="workspace-hero"><div><p class="kicker">PAST-PAPER ARCHIVE</p><h1 class="site-display">Paper coverage</h1><p>See which editions have verified inline marking text when you provide the original PDF. These counts are not a prediction of exam topics, marks or grades.</p></div></header>
-<section class="workspace-surface"><h2>Coverage by component</h2><div class="study-table-scroll" style="overflow-x:auto" tabindex="0" role="region" aria-label="Coverage table"><table><thead><tr><th scope="col">Paper</th><th scope="col">References</th><th scope="col">Verified PDFs</th><th scope="col">Questions</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+<section class="workspace-surface"><h2>Coverage by component</h2><div class="study-table-scroll" style="overflow-x:auto" tabindex="0" role="region" aria-label="Coverage table"><table><thead><tr><th scope="col">Paper</th><th scope="col">References</th><th scope="col">Worked editions</th><th scope="col">Verified PDFs</th><th scope="col">Questions</th></tr></thead><tbody>${rows}</tbody></table></div></section>
 <p><a class="btn" href="study-plan.html#evidence">See AS historical mark shares →</a> <a class="btn" href="past-papers.html">Browse paper references →</a></p></main>
-<script src="assets/js/app.js"></script></body></html>\n`);
+<script src="assets/js/app.js"></script></body></html>\n`,'analysis'));
 await write('.nojekyll','');
-console.log(`Staged public Study Desk: ${pages.length+3+entries.length} pages in ${out}.`);
+// Version the public scripts and styles so a cached controller can't be paired with a new shell.
+const versions = new Map();
+const htmlFiles = (await readdir(out,{recursive:true})).filter(name=>name.endsWith('.html'));
+const tag = /(<(?:script|link)\b[^>]*?\b(?:src|href)=")((?:\.\.\/)?(?:assets|content)\/[^"?#]+\.(?:m?js|css))(?:\?[^"#]*)?(")/gi;
+for (const file of htmlFiles) {
+  const html = await readFile(join(out,file),'utf8');
+  for (const [,,ref] of html.matchAll(tag)) {
+    const path=join(out,dirname(file),ref);
+    if (!versions.has(path)) versions.set(path,createHash('sha256').update(await readFile(path)).digest('hex').slice(0,12));
+  }
+  await write(file,html.replace(tag,(_,left,ref,right)=>`${left}${ref}?v=${versions.get(join(out,dirname(file),ref))}${right}`));
+}
+console.log(`Staged public Study Desk: ${htmlFiles.length} pages, ${worked.size} worked editions in ${out}.`);
