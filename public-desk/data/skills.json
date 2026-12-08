@@ -1,0 +1,774 @@
+{
+  "info-rep": {
+    "checklist": [
+      [
+        "t1a",
+        "Binary ↔ denary ↔ hexadecimal conversions — fluently, 8-bit and 16-bit"
+      ],
+      [
+        "t1b",
+        "Binary prefixes vs decimal prefixes: kibi/kilo, mebi/mega, gibi/giga, tebi/tera"
+      ],
+      [
+        "t1c",
+        "Binary addition and subtraction with positive and negative integers; how overflow occurs"
+      ],
+      [
+        "t1d",
+        "Represent negative integers in one’s and two’s complement and determine the range for a stated bit width."
+      ],
+      [
+        "t1e",
+        "BCD and hexadecimal: what they are and where they are used (calculators, clocks, colour codes, MAC addresses, error codes)"
+      ],
+      [
+        "t1f",
+        "Explain ASCII, extended ASCII and Unicode and why different character sets or encodings are needed."
+      ],
+      [
+        "t1g",
+        "Bitmap images: pixel, file header, image resolution, screen resolution, colour depth; file-size maths; effect of changing them"
+      ],
+      [
+        "t1h",
+        "Vector graphics: drawing objects, properties, drawing list; justify bitmap vs vector for a task"
+      ],
+      [
+        "t1i",
+        "Sound: sampling, sampling rate, sampling resolution, analogue and digital data; effect on file size and accuracy; file-size maths"
+      ],
+      [
+        "t1j",
+        "Explain lossy and lossless compression and run-length encoding (RLE). Justify a technique for a given file and purpose."
+      ]
+    ],
+    "example": [
+      "One value, three representations",
+      [
+        [
+          "Denary",
+          "25"
+        ],
+        [
+          "Binary",
+          "0001 1001"
+        ],
+        [
+          "Hexadecimal",
+          "19"
+        ]
+      ],
+      "For signed −25 at 8 bits, invert 0001 1001 and add 1 to get 1110 0111. Always state the bit width."
+    ]
+  },
+  "communication": {
+    "checklist": [
+      [
+        "t2a",
+        "LAN vs WAN: characteristics, ownership, range, examples"
+      ],
+      [
+        "t2b",
+        "Client–server vs peer-to-peer: roles, benefits, drawbacks, and justifying a model"
+      ],
+      [
+        "t2c",
+        "Thin-client vs thick-client — the difference"
+      ],
+      [
+        "t2d",
+        "Topologies: bus, star, mesh, hybrid — draw them, trace a packet, justify a choice"
+      ],
+      [
+        "t2e",
+        "LAN hardware: switch, server, NIC, WNIC, WAP, bridge, repeater, cables — what each does"
+      ],
+      [
+        "t2f",
+        "Router: its role and function in a network"
+      ],
+      [
+        "t2g",
+        "Wired vs wireless media: copper cable, fibre-optic, radio waves (WiFi), microwaves, satellites — speed, range, interference, security"
+      ],
+      [
+        "t2h",
+        "Explain classic shared Ethernet CSMA/CD: listen, detect a collision, back off, and retry. Do not assume collisions on a switched full-duplex link."
+      ],
+      [
+        "t2i",
+        "Cloud computing: public vs private cloud, benefits and drawbacks"
+      ],
+      [
+        "t2j",
+        "Bit streaming: real-time vs on-demand, and why bit rate matters"
+      ],
+      [
+        "t2k",
+        "Internet vs World Wide Web; internet hardware: modem, PSTN, dedicated lines, cell phone network"
+      ],
+      [
+        "t2l",
+        "Read IPv4 and IPv6 addresses and subnet prefixes. Distinguish public from private and static from dynamic addressing."
+      ],
+      [
+        "t2m",
+        "Explain how DNS resolves a hostname in a URL to an IP address."
+      ],
+      [
+        "t2n",
+        "Why we network: benefits (sharing files, printers and an internet connection; communication) and drawbacks (cost, security risks, dependence on a server)"
+      ]
+    ],
+    "example": [
+      "From laptop to a remote server",
+      [
+        [
+          "Laptop",
+          "Uses an IP address to send data."
+        ],
+        [
+          "LAN switch",
+          "Forwards local frames toward the correct port."
+        ],
+        [
+          "Router",
+          "Forwards packets between networks."
+        ]
+      ],
+      "DNS resolves a hostname; it does not deliver website content. A private IP address is not directly routed across the public internet."
+    ]
+  },
+  "hardware": {
+    "checklist": [
+      [
+        "t3a",
+        "Why a system needs input, output, primary memory and secondary (including removable) storage"
+      ],
+      [
+        "t3b",
+        "How each device works: laser printer, 3D printer, microphone, speakers, magnetic HDD, SSD, optical disc, touchscreen, VR headset"
+      ],
+      [
+        "t3c",
+        "Storage compared: capacity, speed, cost, durability, portability — HDD vs SSD vs optical vs cloud"
+      ],
+      [
+        "t3d",
+        "Embedded systems: what they are, benefits and drawbacks, examples"
+      ],
+      [
+        "t3e",
+        "Explain how a buffer temporarily holds data when devices or processes operate at different rates."
+      ],
+      [
+        "t3f",
+        "RAM vs ROM; SRAM vs DRAM — where each is used and why"
+      ],
+      [
+        "t3g",
+        "PROM, EPROM, EEPROM — how each is programmed and erased"
+      ],
+      [
+        "t3h",
+        "Monitoring vs control systems: sensors (temperature, pressure, infra-red, sound), actuators, and the importance of feedback"
+      ],
+      [
+        "t3i",
+        "Identify symbols and output rules for NOT, AND, OR, NAND, NOR and XOR, and build truth tables."
+      ],
+      [
+        "t3j",
+        "Logic circuits: build a circuit, a truth table or a logic expression from a problem statement, and convert between the three"
+      ]
+    ],
+    "example": [
+      "A greenhouse controller",
+      [
+        [
+          "Measure",
+          "A sensor supplies a temperature reading."
+        ],
+        [
+          "Decide",
+          "The program compares it with a limit."
+        ],
+        [
+          "Act",
+          "An actuator switches the heater; the sensor measures again."
+        ]
+      ],
+      "The new reading is feedback. Reporting a reading without adjusting the system is monitoring, not automatic control."
+    ]
+  },
+  "processor": {
+    "checklist": [
+      [
+        "t4a",
+        "Explain the Von Neumann model: instructions and data share main memory; explain the stored-program concept."
+      ],
+      [
+        "t4b",
+        "Registers: PC, MAR, MDR, CIR, ACC, IX, Status Register — what each holds; general vs special purpose"
+      ],
+      [
+        "t4c",
+        "ALU, Control Unit and system clock — the role of each"
+      ],
+      [
+        "t4d",
+        "Buses: address, data, control — what travels on each; bus width"
+      ],
+      [
+        "t4e",
+        "Fetch–Execute cycle written in register transfer notation"
+      ],
+      [
+        "t4f",
+        "Interrupts: causes, applications, the ISR, when they are detected, how they are handled"
+      ],
+      [
+        "t4g",
+        "Performance factors: processor type, number of cores, bus width, clock speed, cache memory"
+      ],
+      [
+        "t4h",
+        "Ports: USB, HDMI, VGA — what each connects to"
+      ],
+      [
+        "t4i",
+        "Use the instruction set supplied with a paper. Trace loads, stores, arithmetic, comparisons, branches and input/output with the given opcodes."
+      ],
+      [
+        "t4j",
+        "Addressing modes: immediate, direct, indirect, indexed, relative"
+      ],
+      [
+        "t4k",
+        "Two-pass assembler: what each pass does; assembly language vs machine code"
+      ],
+      [
+        "t4l",
+        "Bit manipulation: logical, arithmetic and cyclic shifts; masking to test, set and toggle a bit; using bits to monitor or control a device"
+      ]
+    ],
+    "example": [
+      "Follow an instruction",
+      [
+        [
+          "PC → MAR",
+          "Copy the next instruction’s address."
+        ],
+        [
+          "Memory → MDR",
+          "Read the instruction at that address."
+        ],
+        [
+          "MDR → CIR",
+          "Copy the instruction to CIR so it can be decoded."
+        ]
+      ],
+      "PC advances to the next instruction as part of the fetch cycle. Remember which transfers contain addresses and which contain instructions."
+    ]
+  },
+  "system-software": {
+    "checklist": [
+      [
+        "t5a",
+        "Why a computer system requires an operating system"
+      ],
+      [
+        "t5b",
+        "OS management tasks: memory, file, security, hardware (input/output/peripherals), process management — one example each"
+      ],
+      [
+        "t5c",
+        "Utility software: disk formatter, virus checker, defragmentation, disk analysis/repair, file compression, back-up — what each does"
+      ],
+      [
+        "t5d",
+        "Program libraries: why developers use existing code; DLL (Dynamic Link Library) files"
+      ],
+      [
+        "t5e",
+        "Translators: assembler, compiler, interpreter — what each translates"
+      ],
+      [
+        "t5f",
+        "Compiler vs interpreter: benefits and drawbacks, and justifying which to use"
+      ],
+      [
+        "t5g",
+        "Partially compiled and partially interpreted languages (for example Java)"
+      ],
+      [
+        "t5h",
+        "IDE features: context-sensitive prompts, dynamic syntax checks, prettyprint, expand/collapse, single stepping, breakpoints, variables/expressions, report window"
+      ]
+    ],
+    "example": [
+      "Three translation routes",
+      [
+        [
+          "Compiler",
+          "Translates the source program before execution."
+        ],
+        [
+          "Interpreter",
+          "Translates and executes as the program runs."
+        ],
+        [
+          "Assembler",
+          "Translates assembly mnemonics into machine code."
+        ]
+      ],
+      "When comparing, match the same property on both sides: when translation happens, what is produced, or what can be run again."
+    ]
+  },
+  "security": {
+    "checklist": [
+      [
+        "t6a",
+        "Security vs privacy vs integrity — define each and tell them apart"
+      ],
+      [
+        "t6b",
+        "Why both the data and the computer system need protecting"
+      ],
+      [
+        "t6c",
+        "Threats: malware (virus, spyware), hackers, phishing, pharming — what each does"
+      ],
+      [
+        "t6d",
+        "Select a security measure and explain what it protects: access controls, authentication, digital signatures, firewalls, anti-malware or encryption."
+      ],
+      [
+        "t6e",
+        "Restricting the risk: access rights and encryption"
+      ],
+      [
+        "t6f",
+        "Validation vs verification — and why both are needed"
+      ],
+      [
+        "t6g",
+        "Validation checks: range, format, length, presence, existence, limit, check digit — an example of each"
+      ],
+      [
+        "t6h",
+        "Verification during data entry: visual check and double entry"
+      ],
+      [
+        "t6i",
+        "Verification during data transfer: parity check (byte and block) and checksum — how each detects an error"
+      ],
+      [
+        "t6j",
+        "Pair a stated threat with a relevant control and explain how the control reduces the risk in the scenario."
+      ]
+    ],
+    "example": [
+      "A plausible but wrong birth date",
+      [
+        [
+          "Validate",
+          "Reject a date in the future."
+        ],
+        [
+          "Verify",
+          "Compare the entered date with the source record."
+        ]
+      ],
+      "A plausible birth date can pass validation and still be wrong. The two checks do different jobs."
+    ]
+  },
+  "ethics": {
+    "checklist": [
+      [
+        "t7a",
+        "Professional bodies: BCS and IEEE — what they do, and why a computing professional should join one"
+      ],
+      [
+        "t7b",
+        "Acting ethically vs unethically — the impact of a professional's decisions on people, organisations and society"
+      ],
+      [
+        "t7c",
+        "Copyright legislation: what it protects, why it is needed, and what it means for users and developers"
+      ],
+      [
+        "t7d",
+        "Compare free/open-source, shareware and proprietary licence terms. Know the roles of the Free Software Foundation and Open Source Initiative."
+      ],
+      [
+        "t7e",
+        "Justify a licence for a given situation: cost, freedom to modify, support, control of the code"
+      ],
+      [
+        "t7f",
+        "Applications of AI: name one and say what the AI does there — e.g. medical diagnosis, spam filtering, fraud detection, speech recognition, autonomous vehicles"
+      ],
+      [
+        "t7g",
+        "Impact of AI: social, economic and environmental issues — at least two examples of each"
+      ],
+      [
+        "t7h",
+        "Exam move: \"suggest an ethical issue for this scenario\" → name the issue, then say why it matters in that scenario"
+      ]
+    ],
+    "example": [
+      "Work from the licence terms",
+      [
+        [
+          "View",
+          "Can you inspect the source?"
+        ],
+        [
+          "Change",
+          "Can you adapt it?"
+        ],
+        [
+          "Redistribute",
+          "Can you share the original or modified code?"
+        ]
+      ],
+      "Zero price is not evidence that the code is open source. State the action that is permitted and any relevant conditions."
+    ]
+  },
+  "databases": {
+    "checklist": [
+      [
+        "t8a",
+        "Limitations of a file-based approach; the features of a relational database that fix them (less redundancy, consistency, security, shared access)"
+      ],
+      [
+        "t8b",
+        "Terminology: entity, table, record, field, tuple, attribute — and primary key, candidate key, secondary key, foreign key"
+      ],
+      [
+        "t8c",
+        "Relationships one-to-one, one-to-many, many-to-many; referential integrity; indexing"
+      ],
+      [
+        "t8d",
+        "Entity–relationship diagrams: entities, attributes, relationships, cardinality (1:1, 1:M, M:N)"
+      ],
+      [
+        "t8e",
+        "Normalisation to 1NF, 2NF, 3NF — explain why a table is or is not in 3NF, and produce a normalised design"
+      ],
+      [
+        "t8f",
+        "DBMS tools: data dictionary, data modelling, logical schema, data integrity, data security (back-up, access rights), developer interface, query processor"
+      ],
+      [
+        "t8g",
+        "Practise CREATE DATABASE, CREATE TABLE and ALTER TABLE; choose field types and declare primary and foreign keys."
+      ],
+      [
+        "t8h",
+        "Write SELECT queries with WHERE, ORDER BY, GROUP BY, INNER JOIN, and SUM, COUNT or AVG; practise combining two tables."
+      ],
+      [
+        "t8i",
+        "Add, edit and delete rows with INSERT INTO, UPDATE and DELETE; use WHERE when changing only matching rows."
+      ],
+      [
+        "t8j",
+        "Reading a data dictionary or table design; choosing suitable data types for each field"
+      ]
+    ],
+    "example": [
+      "From two tables to a query",
+      [
+        [
+          "Join",
+          "Match Loan.StudentID to Student.StudentID."
+        ],
+        [
+          "Filter",
+          "Keep only the rows required by the question."
+        ],
+        [
+          "Select / group",
+          "Return the fields or aggregate the groups, then sort if asked."
+        ]
+      ],
+      "COUNT counts rows or non-null values; SUM adds numeric values. Use the identifiers given in the question."
+    ]
+  },
+  "algorithms": {
+    "checklist": [
+      [
+        "t9a",
+        "Abstraction: what it means, why it is needed, its benefits — and producing an abstract model that keeps only the essential details"
+      ],
+      [
+        "t9b",
+        "Decomposition: break a problem into sub-problems that become program modules (procedures / functions)"
+      ],
+      [
+        "t9c",
+        "An algorithm is a sequence of defined steps; choose sensible identifier names and record them in an identifier table"
+      ],
+      [
+        "t9d",
+        "Pseudocode with input, process and output — using sequence, selection and iteration"
+      ],
+      [
+        "t9e",
+        "Convert between structured English, a flowchart and pseudocode — in every direction"
+      ],
+      [
+        "t9f",
+        "Flowchart symbols: start/stop, input/output, process, decision, arrows — draw and read"
+      ],
+      [
+        "t9g",
+        "Stepwise refinement: turn a rough statement into steps detailed enough to program"
+      ],
+      [
+        "t9h",
+        "Logic statements to define parts of a solution — e.g. X > 5 AND Y = 0"
+      ],
+      [
+        "t9i",
+        "Dry-run a loop or a decision with a trace table. Track values and outputs after the executed steps."
+      ],
+      [
+        "t9j",
+        "Structure diagrams: draw one from a scenario, then derive the pseudocode from it"
+      ],
+      [
+        "t9k",
+        "Building-block algorithms: totalling, counting, average, maximum / minimum"
+      ],
+      [
+        "t9l",
+        "Write and trace linear search and bubble sort; explain how the bounds or the end condition change."
+      ]
+    ],
+    "example": [
+      "Design before coding",
+      [
+        [
+          "Input",
+          "Three integer readings."
+        ],
+        [
+          "Process",
+          "Add each reading that meets the condition."
+        ],
+        [
+          "Output",
+          "Display the final total once."
+        ]
+      ],
+      "Write a row after each loop pass. If a condition is false, show the unchanged value instead of adding the reading."
+    ]
+  },
+  "data-types": {
+    "checklist": [
+      [
+        "t10a",
+        "Choose and justify INTEGER, REAL, CHAR, STRING, BOOLEAN or DATE for a value. Know when an array, record or file is needed."
+      ],
+      [
+        "t10b",
+        "Records: TYPE…ENDTYPE, dot notation (S.Name), reading and writing fields, arrays of records"
+      ],
+      [
+        "t10c",
+        "1D arrays: declare (ARRAY[1:30] OF …), index, upper and lower bound; fill with a loop; total / find max"
+      ],
+      [
+        "t10d",
+        "2D arrays: rows × columns, nested loops, index [Row, Column]"
+      ],
+      [
+        "t10e",
+        "Linear search: write it, trace it, and say when it is the right choice"
+      ],
+      [
+        "t10f",
+        "Bubble sort: write it, trace one pass, and explain when the list is sorted"
+      ],
+      [
+        "t10g",
+        "Read, write or append sequential text with OPENFILE, READFILE, WRITEFILE, CLOSEFILE and EOF. Test the empty and last-line cases."
+      ],
+      [
+        "t10h",
+        "What an ADT is: a collection of data plus the set of operations on that data"
+      ],
+      [
+        "t10i",
+        "Stack (LIFO): push, pop, peek, isEmpty — key features, array implementation, overflow and underflow"
+      ],
+      [
+        "t10j",
+        "Trace a FIFO queue, with front/rear pointers. Check for empty/full and practise wrap-around in a circular queue."
+      ],
+      [
+        "t10k",
+        "Linked list: node = data + pointer; head; NULL — add, edit and delete data by changing pointers"
+      ],
+      [
+        "t10l",
+        "Choosing a structure: \"which ADT suits this scenario and why?\""
+      ]
+    ],
+    "example": [
+      "Track contents and pointers",
+      [
+        [
+          "Stack",
+          "Push A, then B. Pop returns B (last in, first out)."
+        ],
+        [
+          "Queue",
+          "Enqueue A, then B. Dequeue returns A (first in, first out)."
+        ]
+      ],
+      "Write the value returned and the new index separately. Check what should happen if no item exists."
+    ]
+  },
+  "programming": {
+    "checklist": [
+      [
+        "t11a",
+        "Variables and constants: DECLARE, CONSTANT … =, assignment ←, sensible names"
+      ],
+      [
+        "t11b",
+        "Operators: + − * / DIV MOD, comparisons, AND OR NOT, brackets and precedence"
+      ],
+      [
+        "t11c",
+        "INPUT and OUTPUT; prompts; joining strings with &"
+      ],
+      [
+        "t11d",
+        "Selection: IF…THEN…ELSE…ENDIF, nested IF, CASE OF…OTHERWISE…ENDCASE"
+      ],
+      [
+        "t11e",
+        "Iteration: FOR…TO…NEXT (STEP), WHILE…ENDWHILE, REPEAT…UNTIL — and justifying the choice"
+      ],
+      [
+        "t11f",
+        "Use nested loops and nested IF statements. Trace small inputs before you attempt a larger case."
+      ],
+      [
+        "t11g",
+        "Use LENGTH, MID, RIGHT, LEFT and case conversion. Check the exact function names and argument rules in the sitting’s insert."
+      ],
+      [
+        "t11h",
+        "Procedures: CALL, parameters BYVAL / BYREF, and when a procedure is the right tool"
+      ],
+      [
+        "t11i",
+        "Functions: RETURNS, RETURN, used inside an expression, and when a function is the right tool"
+      ],
+      [
+        "t11j",
+        "Terminology: header, interface, parameter, argument, return value"
+      ],
+      [
+        "t11k",
+        "Use built-in functions such as INT and RAND. Follow the stated interface for any supplied subroutine."
+      ],
+      [
+        "t11l",
+        "Arrays, records and files in code — the §10 structures written as working pseudocode"
+      ],
+      [
+        "t11m",
+        "Use Cambridge notation; declare any new variables required, close each block and avoid Python-only syntax."
+      ]
+    ],
+    "example": [
+      "Choose a loop using its stop rule",
+      [
+        [
+          "FOR",
+          "Know the number of iterations in advance."
+        ],
+        [
+          "WHILE",
+          "Check a condition before each pass; zero passes are possible."
+        ],
+        [
+          "REPEAT",
+          "Check after each pass; the body runs at least once."
+        ]
+      ],
+      "Read the loop condition as plain English. In REPEAT … UNTIL, a true condition ends the loop."
+    ]
+  },
+  "software-dev": {
+    "checklist": [
+      [
+        "t12a",
+        "Purpose of a development life cycle; the stages analysis, design, coding, testing, maintenance — what happens in each"
+      ],
+      [
+        "t12b",
+        "Life cycle models: waterfall, iterative, RAD — the principle, one benefit and one drawback of each"
+      ],
+      [
+        "t12c",
+        "Structure charts: purpose, construct one for a problem, derive pseudocode from it"
+      ],
+      [
+        "t12d",
+        "State-transition diagrams: what they show and why they are used to document an algorithm"
+      ],
+      [
+        "t12e",
+        "Errors: syntax, run-time, logic — locate each in code and correct it"
+      ],
+      [
+        "t12f",
+        "Testing methods: dry run, walkthrough, white-box, black-box, integration, stub, alpha, beta, acceptance — one line each"
+      ],
+      [
+        "t12g",
+        "Test strategy and test plan — what each one contains"
+      ],
+      [
+        "t12h",
+        "Test data: normal, abnormal, extreme / boundary — choose and justify for any scenario"
+      ],
+      [
+        "t12i",
+        "Dry run with a trace table; analyse an existing program and amend it to add functionality"
+      ],
+      [
+        "t12j",
+        "Maintenance: corrective, adaptive, perfective — define each with an example"
+      ]
+    ],
+    "example": [
+      "Test an inclusive range",
+      [
+        [
+          "Normal",
+          "15 → accepted"
+        ],
+        [
+          "Boundary",
+          "10 and 20 → accepted"
+        ],
+        [
+          "Just outside",
+          "9 and 21 → rejected"
+        ]
+      ],
+      "Record expected and actual results separately. Use the classification requested by the question and explain why the input checks a distinct outcome."
+    ]
+  }
+}

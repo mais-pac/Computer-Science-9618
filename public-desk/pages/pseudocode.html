@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en" data-theme="dark" data-edition="links"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Check, run and trace Cambridge 9618 AS pseudocode with arrays, records, subroutines and text files.">
+  <title>Pseudocode lab · CS9618</title>
+  <script src="assets/js/store.js"></script>
+
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/desk.css">
+  <link rel="stylesheet" href="assets/css/pseudocode.css">
+<link rel="icon" href="assets/img/study-mark.svg" type="image/svg+xml">
+</head>
+<body class="desk" data-page="pseudocode">
+<header id="nav"></header>
+<main class="desk-wrap" id="main-content" tabindex="-1">
+  <header class="desk-title">
+    <p class="folio"><span>Lab 02</span> <span>Cambridge AS · Paper 2</span></p>
+    <h1>Pseudocode lab</h1>
+    <p>Write Cambridge pseudocode, check it before running, then follow what changes one line at a time.</p>
+    <a href="coding-studio.html?track=pseudocode">Pseudocode lessons →</a>
+  </header>
+  <div class="lab-grid">
+    <section class="lab-panel" aria-labelledby="editor-heading">
+      <div class="lab-heading"><h2 id="editor-heading">Program</h2><label>Load an example <select id="examples"></select></label></div>
+      <div class="lab-code">
+        <pre id="line-numbers" aria-hidden="true"></pre>
+        <label class="desk-sr" for="source">Pseudocode program</label>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" maxlength="60000" aria-describedby="editor-help">DECLARE Index, Total : INTEGER
+Total ← 0
+FOR Index ← 1 TO 4
+   Total ← Total + Index
+NEXT Index
+OUTPUT "Sum: ", Total</textarea>
+      </div>
+      <div class="lab-pad">
+        <p class="desk-meta" id="editor-help">Type <code>&lt;-</code> or use <button class="desk-inline" type="button" id="insert-arrow">insert ←</button>. One statement per line. Add declarations from the question stem.</p>
+        <div class="desk-actions lab-controls">
+          <button class="desk-btn desk-btn-main" id="run" type="button">Run</button><button class="desk-btn" id="step" type="button">Step</button>
+          <button class="desk-btn" id="check" type="button">Check</button><button class="desk-btn" id="pause" type="button" disabled="">Pause</button>
+          <button class="desk-btn" id="reset" type="button">Reset run</button>
+          <label>Speed <select id="speed"><option value="0">Fast</option><option value="190">Normal</option><option value="520">Slow</option></select></label>
+        </div>
+        <p id="status" role="status" class="lab-status">Ready</p>
+      </div>
+    </section>
+    <section class="lab-panel" aria-labelledby="state-heading">
+      <div class="lab-heading"><h2 id="state-heading">Run state</h2><span class="folio" id="scope">Main</span></div>
+      <div class="lab-pad lab-state">
+        <label for="inputs"><strong>Input values</strong> <span class="desk-meta">One per line</span></label>
+        <textarea id="inputs" rows="3" placeholder="Used by INPUT" maxlength="64000"></textarea>
+        <div><h3>Variables</h3><pre id="variables">—</pre></div>
+        <div><h3>Output</h3><pre id="output">—</pre></div>
+      </div>
+    </section>
+    <section class="lab-panel" aria-labelledby="files-heading">
+      <div class="lab-heading"><h2 id="files-heading">Text files</h2><span class="folio">Virtual</span></div>
+      <div class="lab-pad">
+        <p class="desk-meta">Seed a text file for <code>READ</code>. Nothing here opens or writes files on your device.</p>
+        <form id="file-form" class="lab-files">
+          <label for="file-name">File name</label><input id="file-name" maxlength="96" placeholder="names.txt" required="">
+          <label for="file-data">Contents</label><textarea id="file-data" rows="3" maxlength="64000"></textarea>
+          <button class="desk-btn" type="submit">Set input file</button>
+        </form>
+        <ul id="seed-files" class="lab-file-list"></ul>
+        <div id="run-files"></div>
+      </div>
+    </section>
+    <section class="lab-panel" aria-labelledby="trace-heading">
+      <div class="lab-heading"><h2 id="trace-heading">Trace table</h2><span class="folio">Last 300 steps</span></div>
+      <div class="trace-wrap" tabindex="0" aria-label="Execution trace">
+        <table class="lab-trace"><thead><tr><th scope="col">Step</th><th scope="col">Line</th><th scope="col">Scope</th><th scope="col">Variables</th></tr></thead><tbody id="trace"></tbody></table>
+      </div>
+    </section>
+  </div>
+  <details class="desk-notice lab-syntax">
+    <summary><strong>AS syntax and lab conventions</strong></summary>
+    <p>Includes typed declarations, literal constants, DATE, 1D and 2D arrays, records, expressions, IF/CASE, FOR/WHILE/REPEAT, procedures (BYVAL/BYREF), functions and sequential text files. The lab checks declarations, types and subroutine arguments even in paths you don’t run.</p>
+    <p>Calendar functions: <code>DAY</code>, <code>MONTH</code>, <code>YEAR</code>, <code>DAYINDEX</code> (Sunday = 1), <code>SETDATE</code> (day, month, year) and <code>TODAY()</code> (called <code>NOW()</code> in some older inserts). The current date is taken when a run starts.</p>
+    <p>Text and numeric functions: <code>LENGTH</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>MID</code> (position starts at 1), <code>UCASE</code>, <code>LCASE</code>, <code>TO_UPPER</code>, <code>TO_LOWER</code>, <code>ASC</code>, <code>CHR</code>, <code>INT</code>, <code>RAND</code>, <code>IS_NUM</code>, <code>STR_TO_NUM</code> and <code>NUM_TO_STR</code>. For a function defined in a paper, add its definition to your program.</p>
+    <p>Use DD/MM/YYYY for dates. Use spaces around <code>/</code> in arithmetic so it isn’t read as a date. <code>FILE</code> is treated as a filename string. Integers are exact up to 2<sup>53</sup> − 1 in magnitude. This lab uses a 10,000-step limit; random-access files, pointer/enum/set types and classes are outside its AS runtime. ADTs can be modelled using arrays and records.</p>
+    <p><a href="https://www.cambridgeinternational.org/Images/697401-2026-pseudocode-guide-for-teachers.pdf">Cambridge pseudocode guide (PDF) ↗</a></p>
+  </details>
+</main>
+<footer class="desk-footer"><div class="desk-wrap"><span>CS9618 Revision Desk</span><span>Code and virtual files stay in this browser.</span></div></footer>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pseudo/engine.js"></script>
+<script src="assets/js/pseudo/editor.js"></script>
+
+</body></html>

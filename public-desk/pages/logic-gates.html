@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-edition="links"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Logic Gate Lab · CS9618 Study Desk</title>
+  <meta name="description" content="Build and test logic circuits with live outputs and truth tables.">
+  <script src="assets/js/store.js"></script>
+  <link rel="icon" href="assets/img/study-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/desk.css"><link rel="stylesheet" href="assets/css/logic-lab.css">
+</head>
+<body class="desk logic-desk" data-page="logic-gates">
+<header id="nav"></header>
+<main class="desk-wrap" id="main-content" tabindex="-1">
+  <header class="lab-hero">
+    <div><p class="kicker">Study tools / Logic circuits</p><h1 class="site-display">Logic Gate <em>Lab.</em></h1><p>Build a circuit, test it with different inputs and check your prediction against the truth table.</p>
+    <div class="desk-actions"><a class="desk-btn desk-btn-main" href="#lab-workbench">Open workbench ↓</a></div></div>
+    <aside class="lab-hero-note"><p class="kicker">Workbench 01</p><p><strong>A–E</strong><span>Up to 5 inputs</span></p><p><strong>X–Z</strong><span>Up to 3 outputs</span></p><small>No account or timer. Your last circuit stays in this browser.</small></aside>
+  </header>
+  <section class="lab-workbench" id="lab-workbench" aria-labelledby="lab-title">
+    <div class="lab-head"><div><p class="kicker">01 / Build &amp; test</p><h2 id="lab-title">Circuit workbench</h2></div></div>
+    <div class="lab-shell">
+      <div class="lab-toolbar">
+        <div class="lab-toolset" id="gate-palette" aria-label="Gate palette"></div>
+        <div class="lab-toolset lab-history" aria-label="Circuit editing"><button type="button" id="lab-undo">Undo</button><button type="button" id="lab-redo">Redo</button><button type="button" id="lab-clear">Blank circuit</button><button type="button" id="lab-fit" aria-pressed="false">Fit view</button></div>
+      </div>
+      <div class="lab-ports"><label>Inputs <select id="lab-inputs"><option>1</option><option>2</option><option selected="">3</option><option>4</option><option>5</option></select></label><label>Outputs <select id="lab-outputs"><option>1</option><option>2</option><option>3</option></select></label><span id="lab-example-name">Sandbox</span></div>
+      <div class="lab-live"><div id="lab-switches" aria-label="Input switches"></div><div id="lab-readout" aria-label="Live output values"></div></div>
+      <div class="lab-board-scroll" tabindex="0" aria-label="Circuit workspace. Scroll sideways on small screens.">
+        <svg id="lab-board" viewBox="0 0 880 430" aria-label="Interactive circuit diagram">
+          <defs><pattern id="lab-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20"></path></pattern></defs>
+          <rect id="lab-bg" width="100%" height="100%" fill="url(#lab-grid)"></rect>
+          <g id="lab-wires"></g><g id="lab-parts"></g><path id="lab-drag-wire" visibility="hidden"></path>
+        </svg>
+      </div>
+      <div class="lab-guidance"><p id="lab-status" role="status">Add a gate. Drag a wire from a source pin to a destination, or tap the two pins in order.</p><button type="button" class="desk-inline" id="lab-delete" disabled="">Remove selected gate</button></div>
+    </div>
+    <noscript><p class="desk-notice">Enable JavaScript to build and test circuits.</p></noscript>
+    <div class="lab-panels">
+      <details class="lab-panel"><summary>Wire by menu</summary><p>A keyboard and touch alternative to dragging. Each destination pin accepts one wire.</p><form id="lab-wire-form"><label>From <select id="lab-from"></select></label><label>To <select id="lab-to"></select></label><button type="submit" class="desk-btn">Connect</button><button type="button" class="desk-btn" id="lab-unwire">Disconnect</button></form></details>
+      <details class="lab-panel" id="lab-truth"><summary>Truth table <span>All input combinations</span></summary><p>Change a switch to highlight its row, or choose an input set below. A dash means the output is not fully wired.</p><div id="lab-table" class="lab-table-wrap" tabindex="0"></div></details>
+    </div>
+    <details class="lab-panel lab-symbols"><summary>Gate rules <span>Start here if you’re new to circuits</span></summary><dl><div><dt>NOT</dt><dd>Flips one bit: 0 → 1, 1 → 0.</dd></div><div><dt>AND</dt><dd>1 when both inputs are 1.</dd></div><div><dt>OR</dt><dd>1 when at least one input is 1.</dd></div><div><dt>XOR</dt><dd>1 when the two inputs differ.</dd></div><div><dt>NAND, NOR, XNOR</dt><dd>Invert the result of AND, OR or XOR. A small circle on the symbol marks that inversion.</dd></div></dl></details>
+    <article id="lab-method" class="lab-method" hidden=""></article>
+  </section>
+  <section class="lab-shelf" id="logic-questions" aria-labelledby="logic-list-title" hidden="">
+    <div class="lab-head"><div><p class="kicker">02 / Exam circuit library</p><h2 id="logic-list-title">Learn from a real question</h2></div></div>
+    <p>Load an editable worked circuit. Match the printed labels, toggle the inputs, and check the truth table before opening the original paper.</p>
+    <div class="lab-filters"><label for="lab-year">Year</label><select id="lab-year"><option value="">All years</option></select><label for="lab-search">Search</label><input id="lab-search" type="search" placeholder="Component, NAND, truth table…" maxlength="100"></div>
+    <p id="lab-count" class="desk-meta" role="status"></p>
+    <div id="lab-presets" class="lab-presets"></div>
+    <button class="desk-btn" type="button" id="lab-more" hidden="">Show more questions</button>
+  </section>
+</main>
+<footer class="desk-footer"><div class="desk-wrap"><span><strong>CS9618 Study Desk</strong> · Independent Computer Science revision</span><a href="past-papers.html#paper-1">Paper 1 archive →</a></div></footer>
+<script src="assets/js/app.js"></script><script src="assets/js/logic-core.js"></script><script src="assets/js/logic-examples.js"></script><script src="assets/js/logic-lab.js"></script>
+
+</body></html>

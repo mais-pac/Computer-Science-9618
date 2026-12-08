@@ -1,0 +1,57 @@
+/* Desk primitives used by the study and account tools. */
+.desk {
+  --desk-bg: var(--bg); --desk-paper: var(--card); --desk-soft: var(--bg-2); --desk-ink: var(--fg);
+  --desk-dim: var(--fg-dim); --desk-line: var(--border); --desk-accent: var(--primary); --desk-accent-text: var(--primary-fg);
+  --desk-title: var(--serif);
+}
+.desk-wrap { width:min(1192px,calc(100% - 72px)); margin-inline:auto; }
+.desk [hidden] { display:none !important; }
+.desk :focus-visible { outline:2px solid var(--desk-accent); outline-offset:3px; }
+.desk h1,.desk h2,.desk h3 { color:var(--desk-ink); }
+.desk a:not(.desk-btn):hover { text-decoration-thickness:1px; text-underline-offset:4px; }
+.desk p { max-width:78ch; }
+.desk input:not([type="checkbox"]),.desk select,.desk textarea {
+  color:var(--desk-ink); background:var(--desk-paper); border:1px solid var(--desk-line); border-radius:8px; padding:.55rem .65rem;
+}
+.desk label input,.desk label select { min-width:0; }
+.desk input[type="checkbox"] { accent-color:var(--desk-accent); }
+.desk select { min-height:39px; }
+.desk-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.desk-btn {
+  display:inline-flex; justify-content:center; align-items:center; gap:9px; min-height:42px; padding:.54rem .95rem;
+  background:var(--desk-paper); color:var(--desk-ink); border:1px solid var(--desk-line); border-radius:8px;
+  font:650 .85rem/1.25 var(--sans); text-decoration:none; cursor:pointer;
+}
+.desk-btn:hover { background:var(--desk-soft); color:var(--desk-ink); text-decoration:none; border-color:var(--desk-dim); }
+.desk-btn:disabled { opacity:.55; cursor:not-allowed; }
+.desk-btn-main { background:var(--desk-accent); border-color:var(--desk-accent); color:var(--desk-accent-text); }
+.desk-btn-main:hover { background:color-mix(in srgb, var(--desk-accent) 88%, var(--desk-ink)); color:var(--desk-accent-text); border-color:var(--desk-accent); }
+.desk-inline { background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; color:var(--desk-accent); font:inherit; }
+.folio { font:600 .7rem/1.45 var(--mono); text-transform:uppercase; letter-spacing:.085em; color:var(--desk-dim); }
+.folio span + span { margin-left:.8em; padding-left:.8em; border-left:1px solid var(--desk-line); }
+.desk-meta { color:var(--desk-dim); font-size:.83rem; }
+.desk-title { padding:42px 0 25px; }
+.desk-title h1 { font:400 clamp(2.7rem,6.9vw,5.3rem)/.99 var(--desk-title); letter-spacing:-.05em; margin:10px 0 13px; }
+.desk-title > p:not(.folio) { color:var(--desk-dim); font-size:1.025rem; margin:0 0 12px; }
+.desk-rule { border-top:1px solid var(--desk-line); }
+.desk-notice { background:var(--desk-soft); border-left:3px solid var(--desk-accent); padding:12px 16px; }
+.desk-notice p:first-child {margin-top:0;} .desk-notice p:last-child {margin-bottom:0;}
+.desk summary { cursor:pointer; }
+.desk-footer { margin-top:56px; border-top:1px solid var(--desk-line); color:var(--desk-dim); font-size:.8rem; }
+.desk-footer .desk-wrap { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; }
+.desk-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+/* Chapter library */
+.handout-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.handout-section { margin-top:29px; }
+.handout-section h2 { font:400 1.92rem var(--desk-title); margin-bottom:8px; }
+.handout-list { margin:0; padding:0; list-style:none; border-top:1px solid var(--desk-line); }
+.handout-list li { display:grid; grid-template-columns:3.25rem minmax(0,1fr) auto auto; align-items:center; gap:12px; padding:11px 6px; border-bottom:1px solid var(--desk-line); }
+.handout-list h3 { font-weight:650; font-size:.96rem; margin:0; }
+.handout-list .handout-practice { font-size:.82rem; }
+@media(max-width:800px){ .desk-wrap {width:calc(100% - 36px);} }
+@media(max-width:550px){
+  .desk-title {padding-top:28px;}
+  .handout-list li {grid-template-columns:2rem minmax(0,1fr) auto; gap:6px;}
+  .handout-list .handout-practice {grid-column:2; grid-row:2;}
+  .handout-list .desk-btn {grid-column:3; grid-row:1 / span 2;}
+}

@@ -1,0 +1,74 @@
+[
+  [
+    "info-rep",
+    1,
+    "Information representation",
+    "1-information-representation"
+  ],
+  [
+    "communication",
+    1,
+    "Communication",
+    "2-communication"
+  ],
+  [
+    "hardware",
+    1,
+    "Hardware & logic circuits",
+    "3-hardware"
+  ],
+  [
+    "processor",
+    1,
+    "Processor fundamentals",
+    "4-processor-fundamentals"
+  ],
+  [
+    "system-software",
+    1,
+    "System software",
+    "5-system-software"
+  ],
+  [
+    "security",
+    1,
+    "Security, privacy & integrity",
+    "6-security-privacy-and-data-integrity"
+  ],
+  [
+    "ethics",
+    1,
+    "Ethics & ownership",
+    "7-ethics-and-ownership"
+  ],
+  [
+    "databases",
+    1,
+    "Databases & SQL",
+    "8-databases"
+  ],
+  [
+    "algorithms",
+    2,
+    "Algorithms",
+    "9-algorithm-design-and-problem-solving"
+  ],
+  [
+    "data-types",
+    2,
+    "Data types & structures",
+    "10-data-types-and-structures"
+  ],
+  [
+    "programming",
+    2,
+    "Programming & pseudocode",
+    "11-programming"
+  ],
+  [
+    "software-dev",
+    2,
+    "Software development",
+    "12-software-development"
+  ]
+]

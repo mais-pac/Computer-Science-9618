@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en" data-theme="dark" data-edition="links"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Filter Cambridge 9618 AS question references and site practice by topic. Track progress and build a shareable worksheet.">
+  <title>Question bank · CS9618</title>
+  <script src="assets/js/store.js"></script>
+
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/desk.css">
+  <link rel="stylesheet" href="assets/css/bank.css">
+<link rel="icon" href="assets/img/study-mark.svg" type="image/svg+xml">
+</head>
+<body class="desk" data-page="questions">
+<header id="nav"></header>
+<main class="desk-wrap bank-main" id="main-content" tabindex="-1">
+  <header class="desk-title bank-title">
+    <div><p class="folio"><span>Practice index</span><span>Paper 1 / Paper 2</span></p><h1>Question bank</h1>
+      <p>Find a question by topic. Try it first, then compare your work with the solution.</p></div>
+    <div class="bank-session"><p class="folio" id="bank-mode">Guest</p><p id="bank-session">Progress stays in this browser.</p></div>
+  </header>
+  <div class="bank-layout">
+    <aside class="bank-sidebar" aria-label="Question bank filters and worksheet">
+      <form id="bank-filters" class="bank-box">
+        <header><h2>Filter questions</h2><button type="button" id="bank-clear" class="desk-inline">Reset</button></header>
+        <div class="bank-fields">
+          <label>Find <input id="bank-search" type="search" placeholder="e.g. NAND or 9618/21" maxlength="80"></label>
+          <label>Paper <select id="bank-paper"><option value="">Both papers</option><option value="1">Paper 1 · Theory</option><option value="2">Paper 2 · Problem-solving</option></select></label>
+          <label>Topic <select id="bank-topic"><option value="">All topics</option></select></label>
+          <label>Source <select id="bank-source"><option value="">All sources</option><option value="cambridge">Cambridge references</option><option value="practice">Site practice</option></select></label>
+          <label>Exam year <select id="bank-year"><option value="">All years</option></select></label>
+          <label>Progress <select id="bank-progress"><option value="">Any progress</option><option value="new">Not started</option><option value="revisit">Revisit</option><option value="confident">Confident</option></select></label>
+          <a id="bank-notes" href="notes.html" hidden="">Read topic notes →</a>
+        </div>
+      </form>
+      <details class="bank-box bank-sheet" id="bank-sheet">
+        <summary><strong>Worksheet</strong> <span id="sheet-count" class="bank-chip">0 picked</span></summary>
+        <div class="bank-fields">
+          <p class="desk-meta" id="sheet-explain">Pick questions to print a practice sheet or share the list.</p>
+          <ol id="sheet-list"></ol>
+          <div id="sheet-actions" class="desk-actions" hidden=""><button type="button" class="desk-btn" id="sheet-copy">Copy link</button><button type="button" class="desk-btn" id="sheet-print">Print / PDF</button><button type="button" class="desk-inline" id="sheet-clear">Clear</button></div>
+          <label id="sheet-url-wrap" hidden="">Worksheet link<input id="sheet-url" type="text" readonly=""></label>
+          <p class="desk-meta" id="sheet-status" role="status"></p>
+        </div>
+      </details>
+    </aside>
+    <section class="bank-results" aria-labelledby="bank-count">
+      <header class="bank-result-head"><div><h2 id="bank-count" aria-live="polite">Loading questions…</h2>
+        <p class="desk-meta" id="bank-coverage"></p></div><a href="#bank-sheet" id="sheet-jump" class="desk-btn">Worksheet <span id="sheet-count-small">(0)</span></a></header>
+      <p id="bank-message" role="status" class="desk-meta"></p>
+      <div id="bank-list"></div>
+      <div class="bank-pages" id="bank-pages" hidden=""><button type="button" class="desk-btn" id="page-prev">← Previous</button><span class="folio" id="page-label"></span><button type="button" class="desk-btn" id="page-next">Next →</button></div>
+      <noscript><p>Enable JavaScript for the filters. You can still <a href="past-papers.html">browse past papers</a> or <a href="notes.html">Review study notes →</a>.</p></noscript>
+    </section>
+  </div>
+</main>
+<section id="worksheet-print" aria-label="Printable worksheet"></section>
+<footer class="desk-footer"><div class="desk-wrap"><span>CS9618 Revision Desk · Independent study resource</span><a href="past-papers.html">Browse the full past-paper catalogue →</a></div></footer>
+<script src="content/data.js"></script>
+<script src="assets/js/bank-data.js"></script>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/js/exam.js"></script>
+<script src="assets/js/bank.js"></script>
+
+<script src="assets/js/app.js"></script></body></html>

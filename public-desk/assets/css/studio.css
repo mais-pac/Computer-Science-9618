@@ -1,0 +1,83 @@
+/* A small, warm workshop: readable lessons first, then a real terminal. */
+.studio-wrap {width:min(1180px,calc(100% - 48px));margin-inline:auto;padding:26px 0 56px}
+.studio-hero {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);align-items:center;gap:clamp(22px,6vw,88px);padding:clamp(19px,4vw,54px) 0 28px}
+.studio-hero h1 {margin:8px 0 12px;font-size:clamp(2.5rem,5.8vw,5.15rem)}
+.studio-hero h1 em {color:var(--primary);font-weight:400}
+.studio-hero p:last-child,.studio-concept {color:var(--fg-dim);max-width:63ch}
+.studio-recipe {background:#37231b;color:#fff1df;border:1px solid #835841;border-radius:15px;padding:18px clamp(14px,3vw,28px);box-shadow:0 14px 30px #4b230d20}
+.recipe-top {display:flex;align-items:center;gap:8px;color:#ffb98c;font:700 .72rem var(--mono);letter-spacing:.1em}
+.recipe-top i {width:8px;height:8px;border-radius:50%;background:#ffa676;box-shadow:0 0 0 4px #ffa67622}
+.studio-recipe ol {list-style:none;margin:14px 0 0;padding:0}
+.studio-recipe li {display:grid;grid-template-columns:31px 1fr;align-items:baseline;gap:10px;border-top:1px solid #80533c;padding:9px 0;font-weight:700}
+.studio-recipe li b {color:#ffb98c;font:700 .74rem var(--mono)}
+.studio-recipe li small {display:block;color:#ecd0bd;font-weight:400}
+.studio-tracks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 18px}
+.studio-tracks a {display:flex;align-items:center;gap:9px;min-width:0;color:var(--fg);background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px;text-decoration:none}
+.studio-tracks a:is(:hover,[aria-current]) {border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--card))}
+.studio-tracks small {display:block;color:var(--fg-dim);font-size:.78rem;line-height:1.2}
+.track-glyph {flex:none;display:grid;place-items:center;width:31px;height:32px;background:var(--bg-2);color:var(--primary);border-radius:7px;font:700 .86rem var(--mono)}
+.studio-course {scroll-margin-top:calc(var(--nav-h,61px) + 10px);display:grid;grid-template-columns:minmax(181px,.32fr) minmax(0,1fr);gap:clamp(12px,3vw,30px);align-items:start;border-top:1px solid var(--border);padding-top:20px}
+.studio-outline {position:sticky;top:calc(var(--nav-h,61px) + 14px);max-height:calc(100vh - var(--nav-h,61px) - 28px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px}
+.studio-outline .kicker,.studio-lesson .kicker {margin:0 0 6px}
+.studio-outline > strong {font:.77rem var(--mono);color:var(--fg-dim)}
+.studio-outline ol {display:grid;gap:3px;list-style:none;margin:9px 0;padding:0}
+.studio-outline li a {display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:baseline;min-height:35px;border:1px solid transparent;padding:7px 5px;border-radius:6px;color:var(--fg);font-size:.82rem;line-height:1.25}
+.studio-outline li a[aria-current] {border-color:var(--primary);background:var(--bg-2);font-weight:700}
+.studio-outline li b,.studio-outline li i {color:var(--primary);font:650 .72rem var(--mono)}
+.studio-outline > p:not(.kicker) {font-size:.81rem;color:var(--fg-dim);margin:5px 0 9px}
+.studio-outline > a {display:block;font-size:.8rem;font-weight:700;margin:7px 0}
+.studio-lesson {min-width:0}
+.studio-lesson h2 {font:400 clamp(1.8rem,4vw,3.25rem)/1.04 var(--serif);letter-spacing:-.038em;margin:4px 0 10px;overflow-wrap:anywhere}
+.studio-steps {padding:0;margin:13px 0 17px;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.studio-steps li {min-width:0;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px;font-size:.85rem}
+.studio-steps li b {display:block;color:var(--primary);font:.72rem var(--mono);margin-bottom:5px}
+.studio-lab,.studio-task,.studio-real {padding:clamp(10px,2vw,17px);margin:0 0 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);min-width:0}
+.studio-lab {border-top:3px solid var(--primary)}
+.lab-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.lab-head h3 {margin:0 0 3px}.lab-head small {font-size:.75rem;color:var(--fg-dim)}
+.studio-modes,.studio-actions,.studio-task-options {display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.studio-modes .on {border-color:var(--primary);color:var(--primary);background:var(--bg-2)}
+.lab-panel {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-width:0;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.studio-editor,.studio-output {min-width:0;padding:9px}
+.studio-editor label,.lab-label {display:block;margin:0 0 6px;font:700 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.studio-editor label[hidden],.studio-editor textarea[hidden],.studio-setup[hidden] {display:none}
+.studio-editor textarea {display:block;width:100%;resize:vertical;padding:8px;background:var(--bg);color:var(--fg);font:.85rem/1.55 var(--mono);tab-size:4}
+.studio-editor #studio-code {min-height:220px}
+.studio-editor .studio-extra,.studio-setup {margin-top:8px}
+.studio-setup summary {font-size:.79rem;color:var(--primary);font-weight:700;cursor:pointer}
+.studio-setup textarea {margin-top:5px}
+.studio-output {background:#39251b;color:#fff0db;border-inline-start:1px solid var(--border)}
+.lab-label {color:#ffb98c}
+.studio-status {min-height:2.4em;font-size:.8rem;color:#f6dac5;overflow-wrap:anywhere}
+#studio-result {max-height:440px;overflow:auto;font:.78rem/1.55 var(--mono)}
+#studio-result:empty {min-height:4rem;border-bottom:1px dashed #986348}
+#studio-result pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 8px;color:#fff1df}
+#studio-result summary {color:#ffbf98;cursor:pointer}
+.studio-table-wrap {max-width:100%;overflow:auto;margin:5px 0 11px}
+.studio-table {width:100%;border-collapse:collapse;text-align:left}
+.studio-table caption {text-align:left;color:#ffb98c;margin-bottom:3px}
+.studio-table :is(th,td) {border:1px solid #825641;padding:4px 6px;min-width:32px;overflow-wrap:anywhere}
+.studio-table th {background:#5c3927}
+.studio-actions {margin-top:8px}
+.studio-actions small {color:var(--fg-dim);margin-inline-start:auto}
+.studio-actions .kbd {color:inherit;opacity:.85;background:transparent;border-color:currentColor}
+.runtime-note {font-size:.78rem;color:var(--fg-dim);margin:7px 0 0}
+.studio-task {border-left:3px solid var(--signal)}
+.studio-task p,.studio-real p {max-width:72ch;overflow-wrap:anywhere}
+.studio-task details {margin-top:7px;padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:var(--bg-2);font-size:.83rem}
+.studio-task details summary {cursor:pointer;font-weight:700;color:var(--primary)}
+.studio-task details p {margin:.5em 0}
+.studio-task details pre {overflow:auto;padding:8px;margin:5px 0;font:.81rem var(--mono)}
+.study-check-count {color:var(--fg-dim);margin:7px 0}
+.case-pass,.case-fail {padding:6px 8px;margin:4px 0;background:var(--bg-2);border-radius:5px;font-size:.81rem;border-left:2px solid var(--green)}
+.case-fail {border-left-color:var(--primary)}
+.studio-real > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.studio-real article {padding:10px;background:var(--bg-2);border-radius:7px;min-width:0}
+.studio-real article p:last-child {font-size:.8rem;color:var(--fg-dim);margin:0}
+.studio-pagination {display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:770px){.studio-wrap{width:calc(100% - 24px)}.studio-hero,.studio-course{grid-template-columns:minmax(0,1fr);gap:12px}.studio-outline{position:static;max-height:none}.studio-outline ol{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.studio-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-panel{grid-template-columns:minmax(0,1fr)}.studio-output{border-inline-start:0;border-top:1px solid var(--border)}}
+@media(max-width:470px){.studio-steps,.studio-real>div{grid-template-columns:minmax(0,1fr)}.studio-steps li{display:flex;gap:6px;align-items:baseline}.studio-actions small{margin:0;flex-basis:100%}.studio-tracks small{font-size:.71rem}}
+
+.studio-editor-prompt {margin:0 0 8px;padding:7px 9px;border-inline-start:3px solid var(--signal);background:var(--bg-2);border-radius:4px;color:var(--fg);font-size:.85rem}
+.studio-extension ol {padding-inline-start:20px;margin:8px 0 0;color:var(--fg-dim)}
+.studio-extension li + li {margin-top:5px}

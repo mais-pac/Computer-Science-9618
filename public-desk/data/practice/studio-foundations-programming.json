@@ -1,0 +1,137 @@
+{
+  "id": "studio-foundations-programming",
+  "title": "Workshop sprint: trace, test and write",
+  "origin": "ai",
+  "provenance": "studio-original",
+  "paper": "paper-2",
+  "topics": [
+    "algorithms",
+    "data-types",
+    "programming",
+    "software-dev"
+  ],
+  "durationMin": 20,
+  "totalMarks": 10,
+  "description": "A short original Study Desk practice set. Not a Cambridge or teacher paper.",
+  "instructions": "Work through the questions, then use the independent practice guide to review. This is not an official paper.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "marks": 1,
+      "topic": "programming",
+      "text": "`Count` starts at 0. Read 3, 10, 10, 2. Increase Count only for a reading greater than 5. What does the program output if it outputs Count once after the loop?",
+      "answer": 2,
+      "explanation": "Only the two 10s meet the condition, so the final Count is 2."
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "marks": 1,
+      "topic": "data-types",
+      "text": "A stack contains Bronze at the bottom and Silver at the top. Push Gold, then pop twice. How many items are left?",
+      "answer": 1,
+      "explanation": "Pop removes Gold first and then Silver. Bronze remains."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "marks": 1,
+      "topic": "software-dev",
+      "text": "An input is valid from 12 to 19 inclusive. Which set best tests around both boundaries?",
+      "options": [
+        {
+          "id": "A",
+          "text": "12, 15, 19"
+        },
+        {
+          "id": "B",
+          "text": "11, 12, 19, 20"
+        },
+        {
+          "id": "C",
+          "text": "1, 6, 25, 40"
+        },
+        {
+          "id": "D",
+          "text": "13, 14, 16, 18"
+        }
+      ],
+      "answer": "B",
+      "explanation": "Use values just outside and exactly at both inclusive limits."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "marks": 1,
+      "topic": "algorithms",
+      "text": "Which rule prevents a sequential text-file loop from reading beyond the end?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Check EOF before each read"
+        },
+        {
+          "id": "B",
+          "text": "Check whether the previously read line contains any space"
+        },
+        {
+          "id": "C",
+          "text": "Read twice on each iteration"
+        },
+        {
+          "id": "D",
+          "text": "Close the file before the first read"
+        }
+      ],
+      "answer": "A",
+      "explanation": "An empty line can be valid data. EOF determines whether a read can proceed."
+    },
+    {
+      "id": "q5",
+      "type": "text",
+      "marks": 4,
+      "topic": "programming",
+      "text": "Use Cambridge pseudocode to read integers until 0 is entered and output the sum of the non-zero values. An initial 0 should output 0.",
+      "answer": [
+        {
+          "text": "Declare suitable integer variables and initialize Total to 0.",
+          "marks": 1
+        },
+        {
+          "text": "Read a value before a pre-condition loop and do not add the sentinel.",
+          "marks": 1
+        },
+        {
+          "text": "Update Total and read the next value within the loop.",
+          "marks": 1
+        },
+        {
+          "text": "Output Total after the loop.",
+          "marks": 1
+        }
+      ],
+      "selfMark": true,
+      "explanation": "Pseudocode pattern: initialize, prime the input, WHILE Value <> 0 add and read again, ENDWHILE, OUTPUT Total."
+    },
+    {
+      "id": "q6",
+      "type": "text",
+      "marks": 2,
+      "topic": "data-types",
+      "text": "An array has bounds 1 to 20. A linear search reports the first match, or 0 if no match. Give two useful test cases and the expected outputs.",
+      "answer": [
+        {
+          "text": "Give concrete data with a present value (preferably repeated or on a boundary) and its first 1-based index.",
+          "marks": 1
+        },
+        {
+          "text": "Give a target absent from the data, with expected output 0.",
+          "marks": 1
+        }
+      ],
+      "selfMark": true,
+      "explanation": "For example, put 9 in cells 1 and 20 and fill all others with 0: target 9 → 1; target 7 → 0."
+    }
+  ]
+}

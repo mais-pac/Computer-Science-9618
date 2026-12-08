@@ -1,0 +1,990 @@
+[
+  {
+    "title": "Get started and find your baseline",
+    "days": [
+      null,
+      null,
+      {
+        "name": "Make a starting map",
+        "recall": "Name one Paper 1 topic that feels easy and one you avoid.",
+        "work": "Open the Master Plan. Try one signed 8-bit conversion, one truth-table row and one short trace without notes.",
+        "proof": "Write two skills you want to get right by next Saturday.",
+        "link": "study-plan.html"
+      },
+      {
+        "name": "Run your first program",
+        "recall": "Predict the area of a 4 × 3 rectangle.",
+        "work": "Run the Python example. Change the input, then solve perimeter without copying the example line.",
+        "proof": "Pass both sample cases and explain why input needs int.",
+        "link": "coding-studio.html?track=python&lesson=values#lesson"
+      },
+      {
+        "name": "Declare and trace two values",
+        "recall": "What is the difference between a value and its variable name?",
+        "work": "Step through the pseudocode example. Draw a table with Width, Height, Result and Output. Solve the perimeter exercise.",
+        "proof": "Keep the trace for 1 and 8.",
+        "link": "coding-studio.html?track=pseudocode&lesson=values#lesson"
+      }
+    ]
+  },
+  {
+    "title": "Number representation and data tables",
+    "days": [
+      {
+        "name": "Signed and unsigned numbers",
+        "recall": "Draw eight place values from memory.",
+        "work": "Convert −23 to 8-bit two’s complement, then decode 11010110. Check both by adding weights.",
+        "proof": "Write where the negative sign bit gets its weight.",
+        "link": "study-plan.html#topic-info-rep"
+      },
+      {
+        "name": "Ask a database a question",
+        "recall": "Name one entity and three attributes of it.",
+        "work": "Run the SELECT lesson. Retrieve two columns, then sort only the titles. Try reversing the sort.",
+        "proof": "Describe what one result row represents.",
+        "link": "coding-studio.html?track=sql&lesson=select#lesson"
+      },
+      {
+        "name": "Binary, text and units",
+        "recall": "Recall how many bits are in MiB versus MB.",
+        "work": "Try two distinct subparts from the June 2026 binary question. Check bases, units and any range limits.",
+        "proof": "Keep one corrected calculation with its units.",
+        "link": "papers/9618-11-mj-2026.html#q1"
+      },
+      {
+        "name": "Test a decision at the boundary",
+        "recall": "Write what inclusive means in your own words.",
+        "work": "Run the pseudocode selection lesson, then implement the age range. Predict results at 10, 11, 18 and 19.",
+        "proof": "Keep one table of four inputs and expected results.",
+        "link": "coding-studio.html?track=pseudocode&lesson=selection#lesson"
+      },
+      {
+        "name": "Precision in a written answer",
+        "recall": "Explain why overflow is not a synonym for carry.",
+        "work": "Answer the 2025 number-representation question without looking at the solution. Rework any incorrect subpart.",
+        "proof": "Add a one-line correction to your error log.",
+        "link": "papers/9618-12-mj-2025.html#q2"
+      }
+    ]
+  },
+  {
+    "title": "Represent images and sound",
+    "days": [
+      {
+        "name": "Images: pixels, palette and storage",
+        "recall": "Write width × height × colour depth and label the units.",
+        "work": "Calculate uncompressed bytes for a 64 × 32 image at 4 bits per pixel. Explain how a vector represents the same icon differently.",
+        "proof": "Show the bit-to-byte conversion and one justified trade-off.",
+        "link": "study-plan.html#topic-info-rep"
+      },
+      {
+        "name": "Filter records, including the edge",
+        "recall": "Decide which projects survive Hours > 4.",
+        "work": "Run the WHERE lesson, fix the boundary, and compare > with >=. Predict what happens to the missing hours.",
+        "proof": "Pass the sample query and name the row removed by the change.",
+        "link": "coding-studio.html?track=sql&lesson=where#lesson"
+      },
+      {
+        "name": "Audio sampling and transfer size",
+        "recall": "Draw an analogue waveform with sample points.",
+        "work": "Try the 2025 sampling question. Use sample rate, sample resolution, channels and duration in one calculation of your own.",
+        "proof": "Mark one sentence that explains the storage trade-off.",
+        "link": "papers/9618-13-on-2025.html#q1"
+      },
+      {
+        "name": "Build a three-way decision",
+        "recall": "List three temperature bands before coding.",
+        "work": "Complete the Python thermostat exercise. Test 17, 18, 24 and 25 before you check it.",
+        "proof": "Explain why elif is useful here.",
+        "link": "coding-studio.html?track=python&lesson=decisions#lesson"
+      },
+      {
+        "name": "Recalculate from a fresh question",
+        "recall": "Recall when a scalable image benefits from a vector.",
+        "work": "Attempt the June 2026 bitmap/vector question. Check the choice of units and cite the image properties, not just “better quality”.",
+        "proof": "Write one useful comparison without using “better”.",
+        "link": "papers/9618-11-mj-2026.html#q5"
+      }
+    ]
+  },
+  {
+    "title": "Packets, topologies and networks",
+    "days": [
+      {
+        "name": "Trace a network request",
+        "recall": "Draw two clients, a switch and a router.",
+        "work": "Label MAC and IP at the appropriate hops. Explain the roles of DNS and a default gateway for one web request.",
+        "proof": "Make a four-step explanation from URL to remote host.",
+        "link": "study-plan.html#topic-communication"
+      },
+      {
+        "name": "Read and store in assembly",
+        "recall": "Sketch PC, ACC and two memory boxes.",
+        "work": "Step the load-and-store lesson. Change the immediate value and predict the result before running.",
+        "proof": "Record the after-state for each instruction.",
+        "link": "coding-studio.html?track=assembly&lesson=load#lesson"
+      },
+      {
+        "name": "Apply networking to a scenario",
+        "recall": "State one trade-off of a star topology.",
+        "work": "Try a subset of June 2025 Q6 worth around 12 marks. Draw any network before writing and check context in each explanation.",
+        "proof": "Write one paired contrast (not two unrelated facts).",
+        "link": "papers/9618-12-mj-2025.html#q6"
+      },
+      {
+        "name": "Accumulate in a count-controlled loop",
+        "recall": "Trace how total changes for 1, 3, 5.",
+        "work": "Use the pseudocode repetition exercise. Change from adding values to counting positives and check an all-nonpositive case.",
+        "proof": "Explain the difference between an accumulator and a counter.",
+        "link": "coding-studio.html?track=pseudocode&lesson=repetition#lesson"
+      },
+      {
+        "name": "Thin clients and network paths",
+        "recall": "Write a possible reason to use a thin client.",
+        "work": "Attempt a selection from June 2026 Q7. Label your proposed network, then compare two answers with the scheme.",
+        "proof": "Mark the point where a device or address is used.",
+        "link": "papers/9618-11-mj-2026.html#q7"
+      }
+    ]
+  },
+  {
+    "title": "Hardware, sensing and memory",
+    "days": [
+      {
+        "name": "Pick the right hardware",
+        "recall": "Recall RAM, ROM and SSD in one sentence each.",
+        "work": "For a temperature-controlled greenhouse, choose a sensor, analogue-to-digital conversion and actuator. Show the feedback loop.",
+        "proof": "Explain which part measures and which changes the environment.",
+        "link": "study-plan.html#topic-hardware"
+      },
+      {
+        "name": "Follow an address or a pointer",
+        "recall": "Predict what reading memory[300] returns.",
+        "work": "Step LDI and LDD with the same setup. Change the pointer and check its target exists.",
+        "proof": "Make two columns for effective address and loaded value.",
+        "link": "coding-studio.html?track=assembly&lesson=address#lesson"
+      },
+      {
+        "name": "Storage and system resources",
+        "recall": "Compare a hard disk and an SSD mechanically.",
+        "work": "Choose storage/RAM/bus subparts from June 2025 Q6. Use the given system to justify choices rather than generic definitions.",
+        "proof": "Keep one answer with mechanism then effect.",
+        "link": "papers/9618-11-mj-2025.html#q6"
+      },
+      {
+        "name": "Build a loop that handles no data",
+        "recall": "Write the total you expect for zero readings.",
+        "work": "Complete the Python positive total. Add a test with all negatives, then try a mix including zero.",
+        "proof": "Show why the accumulator starts before the loop.",
+        "link": "coding-studio.html?track=python&lesson=loops#lesson"
+      },
+      {
+        "name": "Apply hardware to a new scenario",
+        "recall": "Define sensor and actuator without naming examples.",
+        "work": "Try the June 2025 recognition and shelf-sensor question. Check which component does each job.",
+        "proof": "Rewrite one explanation with a measured quantity.",
+        "link": "papers/9618-11-mj-2025.html#q4"
+      }
+    ]
+  },
+  {
+    "title": "Digital logic and exact gate behaviour",
+    "days": [
+      {
+        "name": "Truth tables from first principles",
+        "recall": "List 00, 01, 10, 11 in order.",
+        "work": "Build A AND NOT B, then build XOR. Predict the truth tables before running the lab.",
+        "proof": "Circle the input row that distinguishes the expressions.",
+        "link": "logic-gates.html"
+      },
+      {
+        "name": "Use conditional branches",
+        "recall": "Predict what CMP changes and what it leaves unchanged.",
+        "work": "Step the branch loop: write how ACC and PC change, then complete the add-by-two practice.",
+        "proof": "Point to the exact condition that stops the loop.",
+        "link": "coding-studio.html?track=assembly&lesson=loop#lesson"
+      },
+      {
+        "name": "Read gates inside a larger expression",
+        "recall": "Recall the one row where NAND outputs 0.",
+        "work": "Attempt Oct/Nov 2025 Q3. Label intermediates so each row can be checked separately.",
+        "proof": "Keep the truth table and explain one row.",
+        "link": "papers/9618-13-on-2025.html#q3"
+      },
+      {
+        "name": "Stop without counting the marker",
+        "recall": "Pick a marker that cannot be a valid reading.",
+        "work": "Complete the sentinel sum exercise and test -1 on the first line. Then hand-trace 8, −2, −1.",
+        "proof": "Prove that a first-line sentinel skips the body.",
+        "link": "coding-studio.html?track=pseudocode&lesson=sentinel#lesson"
+      },
+      {
+        "name": "Paper 1 checkpoint: four changes",
+        "recall": "Closed-book: write two number rules and two gate rules.",
+        "work": "Choose one earlier number question and one gate question you missed. Give yourself 8 minutes per question, then compare.",
+        "proof": "Write one fix for calculation and one fix for explanation.",
+        "link": "questions.html"
+      }
+    ]
+  },
+  {
+    "title": "Understand the fetch–execute cycle",
+    "days": [
+      {
+        "name": "Walk one machine instruction",
+        "recall": "Name PC, MAR, MDR, CIR and ACC from memory.",
+        "work": "Draw fetch steps as register transfers; mark the address, data and control bus actions. Trace one instruction from memory to decode.",
+        "proof": "Explain why MAR and MDR are not interchangeable.",
+        "link": "study-plan.html#topic-processor"
+      },
+      {
+        "name": "Mask a status value",
+        "recall": "Write bit positions for the last four bits.",
+        "work": "Run AND, OR and XOR with the same mask. Solve the toggle exercise and try a pattern where the target bit is already one.",
+        "proof": "Keep a before/mask/after binary table.",
+        "link": "coding-studio.html?track=assembly&lesson=masks#lesson"
+      },
+      {
+        "name": "Interrupts and the CPU",
+        "recall": "Distinguish fetching an instruction from executing it.",
+        "work": "Attempt CPU and interrupt explanation in June 2025 Q1. Check when context is saved and when the ISR takes over.",
+        "proof": "Write a short ordered sequence for handling an interrupt.",
+        "link": "papers/9618-12-mj-2025.html#q1"
+      },
+      {
+        "name": "Write a function that returns",
+        "recall": "Write one difference between return and print.",
+        "work": "Complete the duration converter. Use your own example, then call it twice with distinct tests.",
+        "proof": "Show one line of caller code and what it receives.",
+        "link": "coding-studio.html?track=python&lesson=functions#lesson"
+      },
+      {
+        "name": "Trace bitwise instructions under time",
+        "recall": "Predict the effect of one logical right shift.",
+        "work": "Try the assembly trace in June 2025 Q7. Spend the last few work minutes checking each effective address.",
+        "proof": "Explain your first incorrect row rather than every row.",
+        "link": "papers/9618-12-mj-2025.html#q7"
+      }
+    ]
+  },
+  {
+    "title": "Build and test indexed data",
+    "days": [
+      {
+        "name": "Efficient use of the index register",
+        "recall": "Write the address offsets for a four-cell array.",
+        "work": "Complete the indexed load exercise, then change the base and recompute the correct address without running.",
+        "proof": "Write the rule for effective address in one line.",
+        "link": "coding-studio.html?track=assembly&lesson=index#lesson"
+      },
+      {
+        "name": "Distinguish missing values and zero",
+        "recall": "Predict COUNT(*) and COUNT(Hours) for three rows with one NULL.",
+        "work": "Check your prediction with the SQL NULL lesson. Then write a query that returns only incomplete projects.",
+        "proof": "Give one example where replacing NULL by 0 is misleading.",
+        "link": "coding-studio.html?track=sql&lesson=missing#lesson"
+      },
+      {
+        "name": "Addressing without guesswork",
+        "recall": "Define immediate, direct, indirect and indexed.",
+        "work": "Use the June 2024 addressing question. Show an address hop for every memory read before comparing the trace.",
+        "proof": "Save a three-column table: instruction, lookup, value.",
+        "link": "papers/9618-12-mj-2024.html#q5"
+      },
+      {
+        "name": "Search with a clear failure result",
+        "recall": "Decide what value can mean not found in a 1-based array.",
+        "work": "Write the linear search practice after hand-tracing a repeated target. Test first, later and missing values.",
+        "proof": "Explain why you prevent overwriting an earlier match.",
+        "link": "coding-studio.html?track=pseudocode&lesson=arrays#lesson"
+      },
+      {
+        "name": "Carry a skill across representations",
+        "recall": "Recall one indexed load and one array access notation.",
+        "work": "Draw parallel traces for reading the third element in assembly and pseudocode. Then use Python indexing to read the same item.",
+        "proof": "Write why the indices disagree yet the value is the same.",
+        "link": "coding-studio.html?track=python&lesson=collections#lesson"
+      }
+    ]
+  },
+  {
+    "title": "Operating systems and translators",
+    "days": [
+      {
+        "name": "Follow an OS resource decision",
+        "recall": "Name three jobs of an operating system.",
+        "work": "Explain scheduling, memory protection and buffering in a print-while-editing scenario. Be precise about the resource being shared.",
+        "proof": "Leave with a three-column problem→mechanism→effect table.",
+        "link": "study-plan.html#topic-system-software"
+      },
+      {
+        "name": "Measure groups, not just rows",
+        "recall": "Predict rows for the three tracks represented in Project.",
+        "work": "Run the grouping example and compare COUNT(*) to COUNT(Hours). Add a HAVING clause in a copy to keep counts above one.",
+        "proof": "Point to a row filtered after aggregation.",
+        "link": "coding-studio.html?track=sql&lesson=group#lesson"
+      },
+      {
+        "name": "Translator and IDE choices",
+        "recall": "Recall a case where compilation is useful.",
+        "work": "Try June 2026 Q2’s translator parts. Check how compiler, interpreter and assembler differ in when and what they translate.",
+        "proof": "Write one matched pair of tool and output.",
+        "link": "papers/9618-11-mj-2026.html#q2"
+      },
+      {
+        "name": "Count categories in Python",
+        "recall": "Predict the count for two spellings of Tea.",
+        "work": "Complete the dictionary tally. Try mixed case, an empty line and one word repeated.",
+        "proof": "Explain the default 0 in get.",
+        "link": "coding-studio.html?track=python&lesson=collections#lesson"
+      },
+      {
+        "name": "Troubleshoot an operating-system answer",
+        "recall": "Write one difference between a buffer and a backing store.",
+        "work": "Attempt both shorter OS subparts from June 2024 Q6 and a related IDE part from Q8. Redo using why, not just what.",
+        "proof": "Flag the phrase that earned each mark.",
+        "link": "papers/9618-12-mj-2024.html#q6"
+      }
+    ]
+  },
+  {
+    "title": "Integrity, privacy and security",
+    "days": [
+      {
+        "name": "Match threat to control",
+        "recall": "Distinguish privacy, security and integrity.",
+        "work": "For an online markbook, propose a role rule, a transmission protection and a validation check. Explain each in context.",
+        "proof": "Write which threat remains even with encryption.",
+        "link": "study-plan.html#topic-security"
+      },
+      {
+        "name": "Join without duplicating records",
+        "recall": "Draw a one-to-many relationship and label the foreign key.",
+        "work": "Run the join example. Filter Data projects by track name, then insert a new test Project in the setup and rerun.",
+        "proof": "Write the ON predicate and explain why a name is not the key.",
+        "link": "coding-studio.html?track=sql&lesson=join#lesson"
+      },
+      {
+        "name": "Separate checksum and signature",
+        "recall": "Describe a one-bit error versus an impersonator.",
+        "work": "Attempt selected transit subparts of June 2025 Q7. Link each mechanism to the failure it addresses.",
+        "proof": "Write why encryption alone does not check the payload.",
+        "link": "papers/9618-11-mj-2025.html#q7"
+      },
+      {
+        "name": "Build a function with tests",
+        "recall": "Predict clamp(−3), clamp(0) and clamp(6).",
+        "work": "Write the pseudocode function, then implement it in a second language without changing the tests.",
+        "proof": "Explain why the caller can reuse a returned value.",
+        "link": "coding-studio.html?track=pseudocode&lesson=functions#lesson"
+      },
+      {
+        "name": "Revision checkpoint: network and security",
+        "recall": "Recall four terms from the last two weeks.",
+        "work": "Open the topical bank. Choose one network and one security reference that you have not studied. Give each ten minutes.",
+        "proof": "Record one missing technical word per question.",
+        "link": "questions.html"
+      }
+    ]
+  },
+  {
+    "title": "Ethics, licensing and testable choices",
+    "days": [
+      {
+        "name": "Write a balanced recommendation",
+        "recall": "Recall a stakeholder and a possible trade-off.",
+        "work": "Choose a school camera system. Write two benefits, two harms and a reasonable mitigation for a named stakeholder.",
+        "proof": "Make each point specific to the scenario.",
+        "link": "study-plan.html#topic-ethics"
+      },
+      {
+        "name": "Change data precisely",
+        "recall": "Predict what UPDATE without WHERE would do.",
+        "work": "Use SELECT to confirm the row ID, then complete the SQL transaction. Try an invalid negative hour and inspect the error.",
+        "proof": "Explain the difference between validation and undoing a write.",
+        "link": "coding-studio.html?track=sql&lesson=write#lesson"
+      },
+      {
+        "name": "Explain licensing in context",
+        "recall": "Name one permission that can depend on a licence.",
+        "work": "Try the licensing/impact portions of June 2025 Q3. Keep copyright, open source and free-of-charge concepts separate.",
+        "proof": "Check that your answer has two distinct points.",
+        "link": "papers/9618-12-mj-2025.html#q3"
+      },
+      {
+        "name": "Translate numbers into characters",
+        "recall": "Recall the ASCII code for A if you know it.",
+        "work": "Run the assembly IN/OUT lesson. Feed 66 and 97. Trace what is in ACC before OUT and what appears in the console.",
+        "proof": "Describe why 65 in ACC does not print the digits 65.",
+        "link": "coding-studio.html?track=assembly&lesson=character#lesson"
+      },
+      {
+        "name": "Repair a decision answer",
+        "recall": "Recall the difference between a syntax and logic error.",
+        "work": "Attempt the bonus flowchart from Paper 2 June 2025. Run a hand trace for a branch that your first attempt missed.",
+        "proof": "Write the exact input that revealed the error.",
+        "link": "papers/9618-21-mj-2025.html#q2"
+      }
+    ]
+  },
+  {
+    "title": "Databases from design to report",
+    "days": [
+      {
+        "name": "Design a normalized database",
+        "recall": "State what one row of a borrowing table means.",
+        "work": "Sketch Member, Item and Loan tables. Choose keys and check that MemberName does not repeat in Loan.",
+        "proof": "Explain one insertion or update anomaly you removed.",
+        "link": "study-plan.html#topic-databases"
+      },
+      {
+        "name": "Create a database report",
+        "recall": "Predict the Design row: no projects and no recorded hours.",
+        "work": "Build the SQL challenge with a LEFT JOIN. Verify the empty track, then describe how to show only busy tracks.",
+        "proof": "Keep the query and one test for the empty side.",
+        "link": "coding-studio.html?track=sql&lesson=dashboard#lesson"
+      },
+      {
+        "name": "Translate requirements into SQL",
+        "recall": "Recall one difference between INSERT and UPDATE.",
+        "work": "Attempt query parts from June 2026 Q4. Write the expected output columns before writing the query.",
+        "proof": "Record whether each table, key and filter was necessary.",
+        "link": "papers/9618-11-mj-2026.html#q4"
+      },
+      {
+        "name": "Read a text file without skipping lines",
+        "recall": "Explain why an empty line is not EOF.",
+        "work": "Run Python’s file lesson. Save and reopen small test data; test both positive values and an empty input.",
+        "proof": "Note one reason to use a with block.",
+        "link": "coding-studio.html?track=python&lesson=files#lesson"
+      },
+      {
+        "name": "Explain constraints as well as queries",
+        "recall": "Write a rule a primary key enforces.",
+        "work": "Try two data-design and SQL subparts in June 2025 Q6. Use the mark scheme to separate query syntax from design credit.",
+        "proof": "Keep a mini ER diagram and one corrected statement.",
+        "link": "papers/9618-13-mj-2025.html#q6"
+      }
+    ]
+  },
+  {
+    "title": "Decompose a problem and test it",
+    "days": [
+      {
+        "name": "Write a contract for an algorithm",
+        "recall": "Name input, process and output for a calculator.",
+        "work": "Design a small reading summariser. Break it into validation, aggregation and reporting; define what happens when the input is empty.",
+        "proof": "Save a structure sketch with one test for each part.",
+        "link": "study-plan.html#topic-algorithms"
+      },
+      {
+        "name": "Build a small machine program",
+        "recall": "Recall the role of IX and the reason for a separate count cell.",
+        "work": "Build the assembly counter challenge. Step through all three data cells and repeat with no matches.",
+        "proof": "Draw a trace showing both branch paths.",
+        "link": "coding-studio.html?track=assembly&lesson=counter#lesson"
+      },
+      {
+        "name": "Retrieve P1 topics from memory",
+        "recall": "Name one weak topic and its key definition.",
+        "work": "Pick a fresh ten-mark set in your weakest P1 topic. Attempt it closed-book, then redo one subpart after reviewing.",
+        "proof": "Add the trigger for your most common error to a note.",
+        "link": "questions.html"
+      },
+      {
+        "name": "Process a sequential file",
+        "recall": "Name a safe order for OPENFILE, EOF, READFILE and CLOSEFILE.",
+        "work": "Complete the pseudocode file challenge. Check blank lines, exact matches, and an empty file.",
+        "proof": "Keep the conditions that distinguish a match and EOF.",
+        "link": "coding-studio.html?track=pseudocode&lesson=files#lesson"
+      },
+      {
+        "name": "Use testing vocabulary accurately",
+        "recall": "Write examples of normal, boundary and erroneous data.",
+        "work": "Try the development stages in June 2026 Paper 2 Q3. Use a short program you wrote to illustrate one stage.",
+        "proof": "Explain a bug integration testing might find that unit testing misses.",
+        "link": "papers/9618-21-mj-2026.html#q3"
+      }
+    ]
+  },
+  {
+    "title": "Use structures, not just individual variables",
+    "days": [
+      {
+        "name": "Trace queue and stack operations",
+        "recall": "Say which device follows LIFO and which follows FIFO.",
+        "work": "Draw a four-slot queue. Enqueue A, B, C; dequeue twice; add D and E. Track front, rear and the case when full.",
+        "proof": "Explain why the pointer may wrap while order stays FIFO.",
+        "link": "study-plan.html#topic-data-types"
+      },
+      {
+        "name": "Model independent objects",
+        "recall": "Predict the result of two variables pointing at the same counter.",
+        "work": "Build two independent Counters in Python and test the effect of changing one. Add a reset method.",
+        "proof": "Point to the state that belongs to each instance.",
+        "link": "coding-studio.html?track=python&lesson=objects#lesson"
+      },
+      {
+        "name": "Connect P1 examples across topics",
+        "recall": "Recall which programme translates mnemonics.",
+        "work": "Choose a processor and a translator question from different P1 components. Attempt an addressing and a translation subpart.",
+        "proof": "Make a two-sentence comparison with correctly named roles.",
+        "link": "questions.html"
+      },
+      {
+        "name": "Trace a circular queue on paper",
+        "recall": "Write the condition that you used for an empty queue.",
+        "work": "Try the circular queue task in Paper 2 June 2026 Q7. Trace wrap-around with the minimum data needed.",
+        "proof": "Label the invariant you used to check full vs empty.",
+        "link": "papers/9618-21-mj-2026.html#q7"
+      },
+      {
+        "name": "Explain the path your data takes",
+        "recall": "Predict where one file line lives after READFILE.",
+        "work": "Attempt June 2026 file search Q3. Write the algorithm first, then check the before-first-read and end-of-file states.",
+        "proof": "Keep a test for a missing target.",
+        "link": "papers/9618-22-mj-2026.html#q3"
+      }
+    ]
+  },
+  {
+    "title": "Build small projects and explain your code",
+    "days": [
+      {
+        "name": "Design the report before the code",
+        "recall": "State what you will print for no readings.",
+        "work": "Complete the Python report challenge. Then design one extra computed measure, such as the range, and specify a test for it.",
+        "proof": "Write one test that would fail if negative entries were counted.",
+        "link": "coding-studio.html?track=python&lesson=report#lesson"
+      },
+      {
+        "name": "Develop a query from a blank page",
+        "recall": "Name the keys, not the field values.",
+        "work": "Hide the previous query. Build a two-table report from memory, add a new track with zero rows, and predict both counts.",
+        "proof": "Explain why COUNT(*) is wrong on an empty group.",
+        "link": "coding-studio.html?track=sql&lesson=dashboard#lesson"
+      },
+      {
+        "name": "Trace, then improve a solution",
+        "recall": "Recall what a single bubble-sort pass guarantees.",
+        "work": "Try June 2026 Q5 in Paper 2 without looking at the worked solution. Check your index bounds and parameter mode.",
+        "proof": "Explain what BYREF allows the routine to change.",
+        "link": "papers/9618-22-mj-2026.html#q5"
+      },
+      {
+        "name": "Use two-dimensional data",
+        "recall": "Draw a 2 × 3 table and label row and column.",
+        "work": "Choose one algorithm part from June 2026 Paper 2 Q9. Use a small grid for a hand trace before writing pseudocode.",
+        "proof": "Identify which loop controls rows and which columns.",
+        "link": "papers/9618-21-mj-2026.html#q9"
+      },
+      {
+        "name": "Give your project a regression check",
+        "recall": "Recall one failure case from each language this week.",
+        "work": "Reopen one challenge draft. Add a small edge case of your own, then write three sentences describing how the solution works.",
+        "proof": "Keep a clean solution and the evidence that it works.",
+        "link": "coding-studio.html"
+      }
+    ]
+  },
+  {
+    "title": "Start timed sections without rushing",
+    "days": [
+      {
+        "name": "Mix numbers and CPU under time",
+        "recall": "Recall the mark-per-minute pace for 75 marks in 90 minutes.",
+        "work": "Set 20 minutes: answer the number and CPU short subparts you select from June 2026 Q1 and Q3. Do not open solutions early.",
+        "proof": "Mark the point where you spent too long.",
+        "link": "papers/9618-11-mj-2026.html#q1"
+      },
+      {
+        "name": "Compare assembly arithmetic with high-level code",
+        "recall": "Predict the final count for three codes 65, 66, 65.",
+        "work": "Rewrite the assembly challenge’s idea in Python and explain how list indexing maps to LDX. Change the target.",
+        "proof": "Trace two versions against the same data.",
+        "link": "coding-studio.html?track=assembly&lesson=counter#lesson"
+      },
+      {
+        "name": "Use the timer on one short set",
+        "recall": "Pick a topic and state a goal (pace or precision).",
+        "work": "Filter Timed practice to Paper 1 and choose a short quiz that fits 20 minutes. If none fits, attempt 20 minutes of a paper question on paper.",
+        "proof": "Save an attempt or write one correction next to your answer.",
+        "link": "exams.html"
+      },
+      {
+        "name": "Practise a search trace",
+        "recall": "Name the sorted-data precondition for binary search.",
+        "work": "Try Paper 2 June 2026 Q8. Track lower, upper and midpoint on each line. Alter the target to an absent value.",
+        "proof": "Explain why the next search interval shrinks.",
+        "link": "papers/9618-21-mj-2026.html#q8"
+      },
+      {
+        "name": "Measure what to revise next",
+        "recall": "Name one topic you have not tested recently.",
+        "work": "Review Progress and your error log. Choose one data, hardware or network error and fix it by attempting a new subpart.",
+        "proof": "Write the next two topics you will practise.",
+        "link": "progress.html"
+      }
+    ]
+  },
+  {
+    "title": "Write answers that fit the command word",
+    "days": [
+      {
+        "name": "Define, explain and compare",
+        "recall": "Turn “explain” into a because statement.",
+        "work": "Write one definition, one mechanism→effect answer, and one paired comparison for a network example. Mark against an exact question.",
+        "proof": "Underline the clause that meets each command word.",
+        "link": "study-plan.html#topic-communication"
+      },
+      {
+        "name": "Verify changes to key relationships",
+        "recall": "Recall what happens if a foreign key has no matching row.",
+        "work": "Modify the SQL setup to enforce a new relation, then attempt a valid and invalid insert. Explain the error and the successful row.",
+        "proof": "Save both test inserts with expected outcomes.",
+        "link": "coding-studio.html?track=sql&lesson=write#lesson"
+      },
+      {
+        "name": "Make two technical marks count",
+        "recall": "Recall the difference between validation and verification.",
+        "work": "Attempt integrity and ethics subparts from Oct/Nov 2025 Q7. Give one specific action and its purpose per mark.",
+        "proof": "Replace one vague answer with a testable explanation.",
+        "link": "papers/9618-13-on-2025.html#q7"
+      },
+      {
+        "name": "Avoid array and loop off-by-one errors",
+        "recall": "Recall a trace that starts at position 1 and a Python version at 0.",
+        "work": "Try insertion-sort trace and loop-choice parts of June 2025 Paper 2 Q4. Then write the trace for an already ordered small list.",
+        "proof": "Record which index is never read outside the bounds.",
+        "link": "papers/9618-21-mj-2025.html#q4"
+      },
+      {
+        "name": "Turn one error into a habit",
+        "recall": "Identify an error you have made twice.",
+        "work": "Redo the relevant question without notes. Create a one-line check you can run on any new question of that kind.",
+        "proof": "Save the check somewhere you will see it.",
+        "link": "questions.html"
+      }
+    ]
+  },
+  {
+    "title": "Timed Paper 1 rehearsal A, in three blocks",
+    "days": [
+      {
+        "name": "Rehearsal A · Q1–Q2",
+        "recall": "Prepare the original question paper and a sheet for corrections.",
+        "work": "Spend 20 minutes on June 2025 9618/11 Q1–Q2, closed-book. Put a dot where you would return with extra time.",
+        "proof": "Mark this block only and log one correction.",
+        "link": "papers/9618-11-mj-2025.html#q1"
+      },
+      {
+        "name": "Keep Python problem-solving warm",
+        "recall": "Name one reason to separate file I/O from calculations.",
+        "work": "Adapt the file exercise to count records above a threshold. Test a file with an empty line and one value exactly at the threshold.",
+        "proof": "Explain which lines you skip and why.",
+        "link": "coding-studio.html?track=python&lesson=files#lesson"
+      },
+      {
+        "name": "Rehearsal A · Q3–Q5",
+        "recall": "Write down the marks per question before starting.",
+        "work": "Spend 20 minutes on Q3–Q5. Stop when time runs out even if unfinished, and mark only the work attempted.",
+        "proof": "Record whether the issue was recall, precision or pace.",
+        "link": "papers/9618-11-mj-2025.html#q3"
+      },
+      {
+        "name": "Practise a different sentinel",
+        "recall": "State which values are and are not data.",
+        "work": "Attempt June 2026 Q4 in Paper 2. Then add a normal case and a sentinel-first case to your own solution.",
+        "proof": "Check that the number of inputs read matches your intent.",
+        "link": "papers/9618-21-mj-2026.html#q4"
+      },
+      {
+        "name": "Rehearsal A · Q6–Q8",
+        "recall": "Choose which questions to start and leave for a return.",
+        "work": "Use 20 minutes for these sections of the same paper. Apply the exact mark scheme to what you actually wrote.",
+        "proof": "Log weakest topics, not a predicted grade. This split is not a full mock.",
+        "link": "papers/9618-11-mj-2025.html#q6"
+      }
+    ]
+  },
+  {
+    "title": "Repair the rehearsal, then transfer",
+    "days": [
+      {
+        "name": "Repair two lost Paper 1 marks",
+        "recall": "Find two corrections from Rehearsal A.",
+        "work": "Hide the mark scheme and answer just those subparts again. Then choose a new related question in the bank and try it cold.",
+        "proof": "Confirm the check that prevents each mistake.",
+        "link": "questions.html"
+      },
+      {
+        "name": "Rewrite an assembly loop from scratch",
+        "recall": "Sketch the condition and what changes each pass.",
+        "work": "Rebuild the count-matches loop without opening the sample. Use an all-matching dataset and see if the final count is 3.",
+        "proof": "Save a trace for the last iteration.",
+        "link": "coding-studio.html?track=assembly&lesson=counter#lesson"
+      },
+      {
+        "name": "Repair a SQL solution from a different paper",
+        "recall": "Write what one output row represents.",
+        "work": "Attempt the game inventory query/design subparts in June 2025 Q5. Show the join key and the precise grouping if needed.",
+        "proof": "Explain one schema error that a SELECT cannot fix.",
+        "link": "papers/9618-12-mj-2025.html#q5"
+      },
+      {
+        "name": "Translate test cases between languages",
+        "recall": "List one normal and one empty test.",
+        "work": "Implement the clamp or small reading summary in both Python and pseudocode. Run overlapping tests and explain the notation differences.",
+        "proof": "Keep one shared test table.",
+        "link": "coding-studio.html?track=pseudocode&lesson=functions#lesson"
+      },
+      {
+        "name": "Timed transfer, not memorization",
+        "recall": "Recall the weak area you fixed on Monday.",
+        "work": "Find a new question on that topic. Do one 12-minute attempt and an 8-minute correction with the original scheme.",
+        "proof": "Write what changed between your first and second answer.",
+        "link": "questions.html"
+      }
+    ]
+  },
+  {
+    "title": "Practice networks, data and development",
+    "days": [
+      {
+        "name": "Explain a data choice",
+        "recall": "Recall one lossless and one lossy use case.",
+        "work": "Pick a live video transmission scenario. Explain why buffering and compression are different tools, and compare with June 2025 Q2.",
+        "proof": "Write one trade-off the scenario makes important.",
+        "link": "papers/9618-11-mj-2025.html#q2"
+      },
+      {
+        "name": "Read a program as a tester",
+        "recall": "Write an invalid input case for a thermostat.",
+        "work": "Adapt your Python solution to reject out-of-range readings. Use appropriate conversions and trace exception or branching behaviour.",
+        "proof": "Explain why one invalid case never reaches the heater logic.",
+        "link": "coding-studio.html?track=python&lesson=decisions#lesson"
+      },
+      {
+        "name": "Use the topology diagram",
+        "recall": "Sketch two subnets and the router between them.",
+        "work": "Try parts of the June 2026 networks question that you have not answered this month. Label the entities used in each explanation.",
+        "proof": "Write the exact term where your answer previously used “device”.",
+        "link": "papers/9618-11-mj-2026.html#q7"
+      },
+      {
+        "name": "Construct a test plan before implementation",
+        "recall": "Name the pair of values on either side of a rule.",
+        "work": "Use Oct/Nov 2024 Paper 2 Q5 to practise dev stages and boundary cases. Draft a mini test matrix for a separate function.",
+        "proof": "Write expected output for each test, not just inputs.",
+        "link": "papers/9618-21-on-2024.html#q5"
+      },
+      {
+        "name": "Try a short theory sprint",
+        "recall": "Pick the teacher mock or one available chapter quiz.",
+        "work": "Choose the original Study Desk theory set. Spend 20 minutes practising, then check the independent guide.",
+        "proof": "Record one precision or pacing fix.",
+        "link": "exams.html?kind=studio#exam-catalog"
+      }
+    ]
+  },
+  {
+    "title": "Timed Paper 1 rehearsal B, in three blocks",
+    "days": [
+      {
+        "name": "Rehearsal B · Q1–Q3",
+        "recall": "Get Oct/Nov 2025 9618/13 and keep the scheme closed.",
+        "work": "Give Q1–Q3 twenty minutes. Underline given units and the bit width before starting numeric work.",
+        "proof": "Mark the block and show one corrected working line.",
+        "link": "papers/9618-13-on-2025.html#q1"
+      },
+      {
+        "name": "Design a data fixture for a query",
+        "recall": "Describe a join case that would disappear by accident.",
+        "work": "Extend your SQL setup with a track that starts empty and one with all NULL Hours. Run your report and compare their counts and totals.",
+        "proof": "Explain how output changes if you switch to INNER JOIN.",
+        "link": "coding-studio.html?track=sql&lesson=dashboard#lesson"
+      },
+      {
+        "name": "Rehearsal B · Q4–Q6",
+        "recall": "Recall why one result row has one group.",
+        "work": "Spend 20 minutes on selected subparts from Q4–Q6. Work in point form without dropping technical details.",
+        "proof": "Mark only attempted subparts; note any topic you skipped.",
+        "link": "papers/9618-13-on-2025.html#q4"
+      },
+      {
+        "name": "Read algorithmic code with state",
+        "recall": "Recall what changes when a stack is popped.",
+        "work": "Try Paper 2 browser-history stacks Q4. Trace a back action followed by a new visit with small lists.",
+        "proof": "State which stack is cleared and why.",
+        "link": "papers/9618-22-mj-2026.html#q4"
+      },
+      {
+        "name": "Rehearsal B · Q7–Q8",
+        "recall": "Recall one precise contrast from each topic.",
+        "work": "Attempt selected parts of Q7–Q8 to 20 minutes. Check the mark scheme and compare mistakes with Rehearsal A.",
+        "proof": "Keep one repeat mistake and one improvement.",
+        "link": "papers/9618-13-on-2025.html#q7"
+      }
+    ]
+  },
+  {
+    "title": "Focus on your weakest Paper 1 skills",
+    "days": [
+      {
+        "name": "Read the signals in Progress",
+        "recall": "Identify the evidence behind your lowest topic score.",
+        "work": "If there are fewer than two attempts, use your correction notes instead. Take a fresh question on the weak skill and do a 15-minute attempt.",
+        "proof": "Record the skill to revisit in three days.",
+        "link": "progress.html"
+      },
+      {
+        "name": "Build a single truth-table test",
+        "recall": "Recall how to form a two-input truth table.",
+        "work": "Use the logic lab to build a circuit for a condition from one of your own algorithms. Check each possible input combination.",
+        "proof": "Make a paired code-condition and gate diagram.",
+        "link": "logic-gates.html"
+      },
+      {
+        "name": "Trace mixed P1 processor operations",
+        "recall": "Rehearse MAR/PC and ACC/IX distinctions.",
+        "work": "Attempt part of June 2026 Q3 with no solution visible. Write the state after, not before, each instruction.",
+        "proof": "Check your first differing row for an address versus value mix-up.",
+        "link": "papers/9618-11-mj-2026.html#q3"
+      },
+      {
+        "name": "Maintain a Paper 2 file skill",
+        "recall": "Recall one EOF edge case and one append hazard.",
+        "work": "Try a small subpart of the June 2025 coffee rewards task. Hand-trace two records, including the no-record case.",
+        "proof": "Write which file mode is safe for each operation.",
+        "link": "papers/9618-21-mj-2025.html#q7"
+      },
+      {
+        "name": "Do a precision sprint",
+        "recall": "Write your three most useful personal checking rules.",
+        "work": "Select ten to twelve marks across two weak P1 topics. Finish the attempt in 15 minutes, then correct missed marks.",
+        "proof": "Leave with one sentence to recall before the next paper.",
+        "link": "questions.html"
+      }
+    ]
+  },
+  {
+    "title": "Apply theory in unfamiliar scenarios",
+    "days": [
+      {
+        "name": "Link P1 storage and network choices",
+        "recall": "List a unit of storage and a unit of data rate.",
+        "work": "Use a scenario where images are sent to a remote server. Calculate one file size and explain one choice of compression and topology.",
+        "proof": "Check that you never confuse bits per second and bytes.",
+        "link": "study-plan.html#topic-info-rep"
+      },
+      {
+        "name": "Debug SQL without trial and error",
+        "recall": "Predict which row will appear twice before joining.",
+        "work": "Intentionally join on the wrong field; inspect output and explain the symptom. Fix the join and compare the schema relationships.",
+        "proof": "Write one sanity check for a future join.",
+        "link": "coding-studio.html?track=sql&lesson=join#lesson"
+      },
+      {
+        "name": "Use a new device scenario",
+        "recall": "Recall the job of a buffer.",
+        "work": "Try selected June 2024 VR headset subparts. Read the scenario nouns twice and refer to at least one in your explanation.",
+        "proof": "Mark one answer improved by the scenario detail.",
+        "link": "papers/9618-12-mj-2024.html#q2"
+      },
+      {
+        "name": "Review pseudocode branches and validation",
+        "recall": "Write a range with inclusive endpoints.",
+        "work": "Pick a small subpart of Paper 2 June 2026 alarm validation. Run a similar program with values around a boundary.",
+        "proof": "Record the boundary tests you would take into Paper 2.",
+        "link": "papers/9618-22-mj-2026.html#q1"
+      },
+      {
+        "name": "Check a timed score responsibly",
+        "recall": "Recall why a topic score is not a predicted grade.",
+        "work": "Review one past attempt and classify each miss as knowledge, technique, reading or time. Redo one miss from two different categories.",
+        "proof": "Pick one technique change before the final week.",
+        "link": "progress.html#history"
+      }
+    ]
+  },
+  {
+    "title": "Final mixed blocks and clean explanations",
+    "days": [
+      {
+        "name": "Short mixed theory block",
+        "recall": "Recall two translator tools and two licence terms.",
+        "work": "Spend ten minutes each on two subparts from different P1 topics. Use the official question paper, not a memory of the solution.",
+        "proof": "Write your last systematic fix for command words.",
+        "link": "questions.html"
+      },
+      {
+        "name": "Keep one program you can explain",
+        "recall": "Draw input→process→output for the Python report.",
+        "work": "Write the core report from a blank editor with your notes closed. Read it back line by line and test empty data.",
+        "proof": "Explain your design without naming a syntax feature first.",
+        "link": "coding-studio.html?track=python&lesson=report#lesson"
+      },
+      {
+        "name": "SQL and CPU retrieval",
+        "recall": "Recall when WHERE and HAVING run.",
+        "work": "Write one query by hand and trace a short machine program in the remaining time. Check row selection and next PC.",
+        "proof": "Write one check for each representation.",
+        "link": "coding-studio.html?track=assembly&lesson=loop#lesson"
+      },
+      {
+        "name": "Trace one Paper 2 problem cleanly",
+        "recall": "Recall why a variable must be initialized.",
+        "work": "Attempt short count/trace items in June 2026 Paper 2 Q1–Q2. Show the output column and the starting state when appropriate.",
+        "proof": "Keep a neat trace to revisit after Paper 1.",
+        "link": "papers/9618-21-mj-2026.html#q1"
+      },
+      {
+        "name": "Practise selecting and skipping",
+        "recall": "Write what you do after 90 seconds stuck on a mark.",
+        "work": "Use Timed practice or a printed P1 paper. Set a strict 20-minute block and practise marking uncertain items and returning to them.",
+        "proof": "Write which section you would return to first and why.",
+        "link": "exams.html"
+      }
+    ]
+  },
+  {
+    "title": "Light review and finish well",
+    "days": [
+      {
+        "name": "One-page Paper 1 map",
+        "recall": "Write the eight P1 topic names from memory.",
+        "work": "Spend a few minutes on each topic’s biggest gap: one number rule, gate check, register role, SQL filter and short explanations.",
+        "proof": "Keep a single page; do not add a new topic today.",
+        "link": "study-plan.html"
+      },
+      {
+        "name": "A final high-value SQL and logic check",
+        "recall": "Recall the effect of NULL in a filter.",
+        "work": "Write one very short join and one three-input expression. Test the missing row and one tricky input combination.",
+        "proof": "Keep only the two checks you got wrong.",
+        "link": "coding-studio.html?track=sql&lesson=join#lesson"
+      },
+      {
+        "name": "Light redo of the error log",
+        "recall": "Pick the three fixes you most want to remember.",
+        "work": "Redo one short subpart each for your two weakest skills. Stop after 20 minutes even if you find further gaps.",
+        "proof": "Rewrite a compact cue for each recurring error.",
+        "link": "progress.html"
+      },
+      {
+        "name": "Refresh Paper 1 essentials",
+        "recall": "Recall units, bit positions, SQL keys and command words.",
+        "work": "Do one tiny trace, one conversion and one explanation aloud; verify them, then put the materials away.",
+        "proof": "Confirm your own exam arrangements and what to bring.",
+        "link": "papers/9618-11-mj-2026.html#q3"
+      },
+      {
+        "name": "Last session: calm review",
+        "recall": "Check the exam time and venue on your own timetable.",
+        "work": "Read your one-page map and solve one familiar short question. Leave the rest for sleep and getting ready.",
+        "proof": "Pack what you need. Sunday is a rest day.",
+        "link": "study-plan.html"
+      }
+    ]
+  }
+]
