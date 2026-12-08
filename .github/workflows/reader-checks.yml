@@ -1,0 +1,24 @@
+name: Mark scheme reader checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  public-reader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify the reader is staged in the existing site
+        run: |
+          npm run build
+          test -f build/worker-site/mark-schemes/index.html
+      - run: npm run test:mark-schemes

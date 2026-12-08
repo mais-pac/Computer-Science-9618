@@ -243,3 +243,7 @@ This repo originally held a single line before the platform was added, kept here
 starting point:
 
 > This is where student can learn Computer science from scratch and actually track progress
+
+## Mark Scheme Reader
+
+The new standalone reader has 130 paper references and inline mark-scheme extraction for 72 verified editions. Choose a matching PDF once, then expand **Mark Scheme Answer** under a question. Nothing is uploaded or bundled with the public site. See [Mark Scheme Reader](docs/mark-scheme-reader.md) for build, storage and private library configuration.

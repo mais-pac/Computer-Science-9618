@@ -1,8 +1,6 @@
 name: Deploy static site
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +14,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ github.ref == 'refs/heads/main' && vars.CS9618_PUBLICATION_APPROVED == 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -23,18 +22,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify content builds
-        run: node scripts/build-content.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Fail if generated content is stale
-        run: |
-          if ! git diff --quiet -- content/data.js; then
-            echo "::warning::content/data.js was stale and has been rebuilt locally — commit the rebuilt file."
-          fi
+      - run: npm ci
+      - name: Stage audited public reader
+        run: npm run test:mark-schemes
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: build/public-reader
       - id: deployment
         uses: actions/deploy-pages@v4
