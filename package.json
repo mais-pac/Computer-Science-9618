@@ -7,7 +7,9 @@
     "build": "node scripts/build-content.js && node scripts/build-private-site.mjs",
     "test": "node scripts/smoke-test.js",
     "serve": "python3 -m http.server 8080",
-    "start": "python3 -m http.server 8080"
+    "start": "python3 -m http.server 8080",
+    "build:public-reader": "node scripts/build-public-reader.mjs",
+    "test:mark-schemes": "npm run build:public-reader && node --test scripts/test-mark-scheme-reader.mjs"
   },
   "keywords": [
     "9618",
@@ -19,6 +21,10 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "jsdom": "^25.0.0"
+    "jsdom": "^25.0.0",
+    "pdfjs-dist": "6.5.438"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }
