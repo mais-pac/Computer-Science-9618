@@ -5,8 +5,9 @@
   "workers_dev": true,
   "preview_urls": false,
   "keep_vars": true,
+  "build": { "command": "npm run build:pages" },
   "assets": {
-    "directory": "./build/worker-site",
+    "directory": "./build/pages-desk",
     "binding": "ASSETS",
     "run_worker_first": true
   }
