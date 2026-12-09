@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { stageMarkSchemeRuntime } from './stage-mark-scheme-runtime.mjs';
 import { withNavigation } from './lib/pages-chrome.mjs';
 import { renderArchive } from './lib/pages-archive.mjs';
+import { renderLibrary } from './lib/pages-library.mjs';
 import { renderPaper, validatedWalkthroughs } from './lib/pages-papers.mjs';
 const require = createRequire(import.meta.url);
 const { entries, papers, sessions } = require('../assets/js/paper-catalog.js');
@@ -36,9 +37,9 @@ for (const file of ['assets/css/mark-scheme.css','assets/js/mark-scheme-core.mjs
 await stageMarkSchemeRuntime(out);
 
 const assets = [
-  ...['analysis-page','app','bank','desk','export-shell','logic-lab','past-papers','pseudocode','study-home','study-plan','studio','supplied-plan','workspace'].map(n=>asset(`css/${n}.css`)),
+  ...['analysis-page','app','bank','calendar','desk','export-shell','logic-lab','past-papers','pseudocode','study-home','study-plan','studio','supplied-plan','workspace'].map(n=>asset(`css/${n}.css`)),
   ...['analysis','store','app','bank','calendar-core','calendar-plan','circuit','exam','logic-core','logic-lab','paper-page','past-papers','progress-page','study-home','study-plan','supplied-plan','timed-practice'].map(js),
-  ...['pseudo/editor','pseudo/engine','studio/assembly','studio/sandbox','studio/studio','studio/worker'].map(js),
+  ...['pseudo/editor','pseudo/engine','studio/assembly','studio/library','studio/sandbox','studio/studio','studio/worker'].map(js),
   asset('img/study-mark.svg'),asset('vendor/micropython/LICENSE')
 ];
 await Promise.all(assets.map(file=>copy(new URL(file,source),file)));
@@ -59,7 +60,7 @@ if (!mpSource.includes(exports) || !mpSource.includes('import.meta.url')) throw 
 await write(runtimeFile('micropython.js'),'/* Worker adapter. License: assets/vendor/micropython/LICENSE */\n' +
   mpSource.replace(exports,'async function loadMicroPython').replaceAll('import.meta.url','self.location.href'));
 
-const [topics,roadmap,skills,weeks,bank,editorial] = await Promise.all(['topics','roadmap','skills','calendar','bank','walkthroughs'].map(json));
+const [topics,roadmap,skills,bank,editorial] = await Promise.all(['topics','roadmap','skills','bank','walkthroughs'].map(json));
 const worked = validatedWalkthroughs(editorial,entries);
 const topicsByPaper = new Map();
 for (const q of bank.official) for (const [,slug] of q.variants) {
@@ -89,7 +90,13 @@ const practice = Object.fromEntries(pseudocode.lessons.map(({id})=>[
 pseudocode.exerciseIds=Object.values(practice).flatMap(group=>group.map(q=>q.id));
 await write(js('studio/practice'),data('PseudocodePractice',practice));
 await write(js('studio/lessons'),data('StudioLessons',tracks));
-await write(js('calendar-weeks'),data('StudyWeeks',weeks));
+const library = require(new URL('data/studio/library.js',source).pathname);
+const libraryExamples = Object.create(null);
+for (const group of library) for (const {id,title,source,inputs,files} of group.cards) {
+  if (!/^[a-z0-9-]+$/.test(id) || Object.hasOwn(libraryExamples,id)) throw Error(`Invalid library example ID: ${id}`);
+  libraryExamples[id] = {title,source,inputs,files};
+}
+await write(js('studio/library-examples'),data('PseudocodeLibraryExamples',libraryExamples));
 await write(js('logic-examples'),data('LogicExamples',[]));
 await write(js('paper-coverage'),data('PaperCoverage',{walkthroughs:[...worked.keys()],sourceGuides:Object.keys(locators)}));
 // Reuse reviewed originals by exact source fingerprint. Never enumerate the
@@ -141,6 +148,10 @@ for (const name of pages) {
   let html = await readFile(new URL(`pages/${name}.html`,source),'utf8');
   if (name==='study-plan') html = html.replace('<!-- plan:topics:start -->\n<!-- plan:topics:end -->',guides)
     .replace('<!-- plan:shares:start -->\n<!-- plan:shares:end -->',shares);
+  if (name==='coding-studio') {
+    if (!html.includes('<!-- studio:library -->')) throw Error('Missing Studio library slot.');
+    html = html.replace('<!-- studio:library -->',()=>renderLibrary(library));
+  }
   if (name==='notes') html = html.replace('<div id="notes"></div>',`<div id="notes">${paperNotes.map((note,i)=>`<section class="card"><h2>Paper ${i+1} · ${esc(note.title)}</h2>${note.html}</section>`).join('')}</div>`);
   if (name==='study-plan' && !html.includes('data-plan-skill=')) throw Error('AS roadmap templates did not populate.');
   await write(`${name}.html`,withNavigation(html,name));

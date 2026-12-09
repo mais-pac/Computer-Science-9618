@@ -108,15 +108,7 @@ test('HTML and lesson references work under a GitHub Pages project prefix',async
   assert.equal(workedQuestions,563);
   assert.equal(workedEditions,72);
   assert.equal((await text('study-plan.html')).match(/data-plan-skill=/g)?.length,129);
-  const weeks=await loadBundle('assets/js/calendar-weeks.js','StudyWeeks');
-  assert.equal(weeks.length,25);
-  const days=weeks.flatMap(w=>w.days).filter(Boolean);
-  assert.equal(days.length,123);
-  for (const {link} of days) {
-    const target=localPath(link,'calendar-plan.html');
-    assert(target,link);
-    if (target.target.startsWith('papers/') && target.fragment) assert(fragments.get(target.target)?.has(target.fragment),link);
-  }
+  assert(!paths.has('assets/js/calendar-weeks.js'),'The dated plan must not ship');
   const tracks=await loadBundle('assets/js/studio/lessons.js','StudioLessons');
   assert.equal(tracks.reduce((n,t)=>n+t.lessons.length,0),29);
   const bank=await loadBundle('assets/js/bank-data.js','StudyBankData');
@@ -280,6 +272,13 @@ test('timed sets and progress restore locally from a private backup without chan
     assert.match(d.querySelector('#teacher-quizzes').textContent,/No classroom sets/);
     assert(d.querySelector('nav a[href="#teacher-quizzes"]'));
     assert(d.getElementById('restore-teacher'));
+    assert.equal(d.querySelector('#study-desk-practice h2').textContent,'Study Desk practice');
+    assert(!/\bAI (?:mock|quiz|practice)\b/i.test(d.getElementById('examList').textContent));
+    const original=await CS.getExam('ai-chapter-quiz-01');
+    assert.equal(original.origin,'ai');
+    assert.equal(original.id,'ai-chapter-quiz-01');
+    assert.match(original.title,/Study Desk quiz/);
+    assert.match(w.CS_EMBEDDED.exams[original.id].title,/AI Quiz/);
     const blob=new w.File([JSON.stringify(backup)],'private-fixture.json',{type:'application/json'});
     assert.equal(typeof blob.text,'undefined'); // FileReader fallback, as on older file providers
     const result=CS.importAll(await CS.readBackup(blob),'merge');
@@ -292,6 +291,7 @@ test('timed sets and progress restore locally from a private backup without chan
     assert.deepEqual([...d.querySelectorAll('#teacher-quizzes .teacher-set-list h3 a')].map(a=>new URL(a.href).searchParams.get('id')),chapters.map(e=>e.id));
     assert.match(d.querySelector('#teacher-quizzes .practice-row').textContent,/Chapters 1 & 2/);
     assert(!d.querySelector('#teacher-quizzes').textContent.includes(reconstruction.title));
+    assert.match(d.querySelector('#study-desk-practice').textContent,/Test Study Desk reconstruction/);
     assert.equal((await CS.getExam(mock.id)).questions.length,2);
     assert.equal(CS.getDraft(mock.id).endsAt,draft.endsAt);
     assert.deepEqual(JSON.parse(JSON.stringify(CS.getDraft(mock.id).flags)),['1']);
@@ -382,6 +382,7 @@ test('Your Turn opens distinct exercises, filters levels, checks output and pres
     setup(w,prior);
     assert($('your-turn'));
     assert.equal(d.querySelectorAll('.studio-outline ol li').length,7);
+    assert(d.querySelector('.studio-outline a[href="#library"]'));
     assert.equal($('studio-code').value,previous);
     assert.match($('studio-track-count').textContent,/1 of 7 lesson checks/);
     assert.match($('studio-bank-count').textContent,/0 of 100/);
@@ -454,4 +455,159 @@ test('the full pseudocode lab traces a separate copy of an exercise with its inp
     d.getElementById('source').dispatchEvent(new w.Event('input'));
     assert.equal(w.CS.load(w.CS.KEYS.studio,{}).drafts[`pseudocode:${q.id}`].practice.code,q.solution);
   } finally { w.close(); s.close(); }
+});
+
+test('the AS Library is searchable and all 47 original worked examples run as shown',async()=>{
+  const studio=await page('coding-studio.html','?track=pseudocode#library-bubble-sort');
+  const w=studio.window, d=w.document, $=id=>d.getElementById(id);
+  const examples=await loadBundle('assets/js/studio/library-examples.js','PseudocodeLibraryExamples');
+  try {
+    w.eval(await text('assets/js/pseudo/engine.js'));
+    const cards=[...d.querySelectorAll('[data-library-card]')];
+    assert.equal(cards.length,47);
+    assert.deepEqual(cards.map(card=>card.dataset.libraryCard),Object.keys(examples));
+    for (const id of ['input','output','declare','array-1d','array-2d','record','linear-search','bubble-sort','for','while','repeat','if','case','function','procedure','passing-parameters','eof','append-file','int','rand','mid','length','right','ucase-lcase']) assert(examples[id],id);
+    for (const card of cards) {
+      const id=card.dataset.libraryCard, sample=examples[id];
+      assert(card.querySelector('.library-syntax code').textContent.trim(),id);
+      assert(card.querySelector('summary span').textContent.trim(),id);
+      assert.equal(card.querySelector('.library-code code').textContent,sample.source,id);
+      assert.equal(card.querySelector('a').getAttribute('href'),`pseudocode.html?library=${id}#library-example`);
+      const m=new w.PseudoEngine.Machine(sample.source,sample.inputs?.split('\n')||[],sample.files||{});
+      while(m.step()) {}
+      const sections=[...card.querySelectorAll('.library-sample > div')];
+      const output=sections.find(el=>el.querySelector('h5').textContent==='Console output');
+      assert.equal(m.output.join('\n'),output?.querySelector('pre').textContent||'',id);
+      const written=sections.find(el=>el.querySelector('h5').textContent==='Resulting file contents');
+      for (const row of written?.querySelectorAll('dl div')||[]) assert.equal(m.fileText(row.querySelector('dt').textContent),row.querySelector('pre').textContent,id);
+    }
+    w.requestAnimationFrame=fn=>fn();
+    w.eval(await text('assets/js/studio/library.js'));
+    assert($('library-bubble-sort').open);
+    assert.match($('library-count').textContent,/47 entries/);
+    const search=value=>{ $('library-search').value=value; $('library-search').dispatchEvent(new w.Event('input')); };
+    search('  BUBBLE   sort  ');
+    assert.deepEqual(cards.filter(c=>!c.hidden).map(c=>c.id),['library-bubble-sort']);
+    search('zznothinghere');
+    assert.match($('library-count').textContent,/No entries match/);
+    $('library-clear').click();
+    assert(cards.every(card=>!card.hidden));
+  } finally { w.close(); }
+
+  const lab=await page('pseudocode.html','?library=eof#library-example');
+  try {
+    const p=lab.window, doc=p.document;
+    p.requestAnimationFrame=fn=>fn();
+    p.localStorage.setItem('cs9618.studio.v1','{"drafts":{"pseudocode:files":{"code":"do not overwrite"}}}');
+    for (const name of ['store','pseudo/engine','studio/practice','studio/library-examples','pseudo/editor']) p.eval(await text(`assets/js/${name}.js`));
+    assert(!doc.getElementById('library-example').hidden);
+    assert.equal(doc.getElementById('source').value,examples.eof.source);
+    assert.match(doc.getElementById('seed-files').textContent,/survey\.txt/);
+    assert.match(doc.getElementById('library-example-back').href,/#library-eof$/);
+    assert.match(p.localStorage.getItem('cs9618.studio.v1'),/do not overwrite/);
+  } finally { lab.window.close(); }
+});
+
+test('the blank monthly calendar starts on Monday, handles leap dates and stores only personal events',async()=>{
+  const p=await page('calendar-plan.html','?date=2028-02-29'), w=p.window, d=w.document, $=id=>d.getElementById(id);
+  try {
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+    w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+    w.confirm=()=>true;
+    w.eval(await text('assets/js/store.js'));
+    const CS=w.CS;
+    const key=CS.KEYS.calendar;
+    const old={done:{'2026-11-18':true},retired:'kept'};
+    w.localStorage.setItem(key,JSON.stringify(old));
+    for(const file of ['calendar-core','calendar-plan'])w.eval(await text(`assets/js/${file}.js`));
+    const Cal=w.StudyCalendar;
+    const grid=() => [...d.querySelectorAll('tbody [data-calendar-date]')].map(b=>b.dataset.calendarDate);
+    const check=(title,first,last,number)=>{
+      assert.equal($('calendar-title').textContent,title);
+      assert.equal(grid().length,number);
+      assert.equal(grid()[0],first);
+      assert.equal(grid().at(-1),last);
+      assert(d.querySelectorAll('.month-grid td.saturday:nth-child(6)').length===number/7);
+      assert(d.querySelectorAll('.month-grid td.sunday:nth-child(7)').length===number/7);
+      assert.equal(d.querySelectorAll('.month-day[tabindex="0"]').length,1);
+    };
+    assert.deepEqual([...d.querySelectorAll('.month-grid th')].map(th=>th.abbr),['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']);
+    check('February 2028','2028-01-31','2028-03-05',35);
+    assert.match($('calendar-agenda').textContent,/No events on this day/);
+    assert.equal(d.querySelectorAll('.month-chip').length,0);
+    assert.equal(w.localStorage.getItem(key),JSON.stringify(old));
+    assert.equal(Cal.monthWeeks('2021-02-01').length,4);
+    assert.equal(Cal.monthWeeks('2026-11-01').length,6);
+    $('calendar-prev').click();
+    check('January 2028','2027-12-27','2028-02-06',42);
+    $('calendar-prev').click();
+    check('December 2027','2027-11-29','2028-01-02',35);
+    $('calendar-next').click();$('calendar-next').click();
+    d.querySelector('[data-calendar-date="2028-02-28"]').click();
+    d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    assert.equal(d.activeElement.dataset.calendarDate,'2028-02-29');
+    $('calendar-add').click();
+    assert($('calendar-editor').open);
+    assert.equal($('event-date').value,'2028-02-29');
+    $('event-title').value='Revisit <arrays>';
+    $('event-time').value='18:00';
+    $('event-notes').value='<img src=x>\nBring notes';
+    const save=()=>$('calendar-event-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+    save();
+    assert(!$('calendar-editor').open);
+    assert.match($('calendar-agenda').textContent,/Revisit <arrays>/);
+    assert(!d.querySelector('#calendar-agenda img'));
+    const [id]=Object.keys(CS.calendarEvents());
+    assert.equal(CS.calendarEvents()[id].date,'2028-02-29');
+    $('calendar-agenda').querySelector('button').click();
+    $('event-date').value='2028-03-01';
+    $('event-type').value='exam';
+    $('event-complete').checked=true;
+    save();
+    assert.match($('calendar-title').textContent,/March 2028/);
+    assert.match($('calendar-agenda').textContent,/Exam · 18:00 · Complete/);
+    const backup=CS.exportAll(), expectedEvent={...backup.calendar.events[id]};
+    assert.equal(backup.calendar.done['2026-11-18'],true);
+    assert.throws(()=>CS.importAll({...backup,calendar:{events:{bad:{...expectedEvent,date:'2028-02-30'}}}},'merge'),/invalid calendar event/);
+    assert.throws(()=>CS.importAll({...backup,calendar:{events:{bad:{...expectedEvent,type:'constructor'}}}},'merge'),/invalid calendar event/);
+    $('calendar-agenda').querySelector('button').click();$('calendar-delete').click();
+    assert.equal(Object.keys(CS.calendarEvents()).length,0);
+    assert.match($('calendar-agenda').textContent,/No events/);
+    CS.importAll(backup,'merge');
+    w.dispatchEvent(new w.Event('cs9618:restored'));
+    assert.deepEqual({...CS.calendarEvents()[id]},expectedEvent);
+    assert.match($('calendar-agenda').textContent,/Revisit <arrays>/);
+    const second={...expectedEvent,title:'New event'};
+    CS.importAll({app:backup.app,version:1,calendar:{done:{old:true},events:{[id]:second,second}}},'merge');
+    assert.equal(CS.calendarEvents()[id].title,expectedEvent.title);
+    assert.equal(CS.calendarEvents().second.title,'New event');
+    assert.equal(CS.exportAll().calendar.done.old,true);
+    assert.equal(CS.exportAll().calendar.retired,'kept');
+    $('calendar-today').click();
+    assert.equal(d.querySelector('.month-day[aria-current="date"]').dataset.calendarDate,Cal.today());
+  } finally { w.close(); }
+});
+
+test('Progress shows personal calendar activity and one Study Desk practice source for old attempts',async()=>{
+  const p=await page('progress.html'), w=p.window, d=w.document;
+  try {
+    for(const file of ['assets/js/store.js','content/data.js','assets/js/calendar-core.js','assets/js/studio/lessons.js','assets/js/progress-page.js'])w.eval(await text(file));
+    const {CS}=w, date='2095-01-01';
+    CS.setCalendarEvent('calendar-test',{date,time:'',type:'study',title:'Review files',notes:'',done:false});
+    const r={marks:3,total:5,finishedAt:'2026-11-18T12:00:00.000Z',durationUsedSec:65,paper:'paper-1'};
+    CS.addResult({...r,id:'hist-1',examId:'ai-chapter-quiz-01',examTitle:'AI Quiz — Old title',origin:'ai'});
+    CS.addResult({...r,id:'hist-2',examId:'studio-foundations-theory',examTitle:'Studio sprint',origin:'ai'});
+    CS.addResult({...r,id:'hist-3',examId:'local-class',examTitle:'Classroom title',origin:'teacher'});
+    await CS.initProgress();
+    assert(d.querySelector(`.progress-start a[href="calendar-plan.html?date=${date}"]`));
+    assert.match(d.querySelector('.study-tiles').textContent,/0\/1 events complete/);
+    assert(!/before Paper 1|study block|AI (?:Quiz|practice)/.test(d.getElementById('progress').textContent));
+    const select=d.getElementById('history-source');
+    assert.equal([...select.options].filter(option=>option.value==='Study Desk practice').length,1);
+    select.value='Study Desk practice';select.dispatchEvent(new w.Event('change'));
+    assert.match(d.getElementById('history-count').textContent,/2 attempts/);
+    assert.match(d.getElementById('history-results').textContent,/Study Desk quiz — Old title/);
+    assert(!d.getElementById('history-results').textContent.includes('Classroom title'));
+    assert.match(CS.results().find(e=>e.id==='hist-1').examTitle,/AI Quiz/);
+  } finally { w.close(); }
 });

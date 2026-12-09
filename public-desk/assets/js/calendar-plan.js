@@ -1,70 +1,101 @@
 (function(CS,Cal){
   'use strict';
-  if(!Cal)return;
-  const $=s=>document.querySelector(s), esc=CS.esc, ui=$('#calendar-ui');
-  if(!ui)return;
-  const now=Cal.today();
-  let done=Cal.normalise(CS.load(Cal.KEY,{})), first=Cal.weekOf(now), active=first;
-  const phase=n=>n<5?'Foundations':n<11?'Core theory & coding':n<15?'Structures & projects':n<20?'Timed sections':n<23?'Repair & transfer':'Final review';
-  const fmt=(d,weekday='short')=>Cal.format(d,{weekday,day:'numeric',month:'short'});
-  const openDate=location.hash.slice(1);
-  if(/^\d{4}-\d\d-\d\d$/.test(openDate)&&openDate>=Cal.START&&openDate<Cal.PAPER1) active=Cal.weekOf(openDate);
-  ui.innerHTML=`<div class="calendar-controls"><button class="btn btn-sm" type="button" id="calendar-prev" aria-label="Previous week">←</button>
-    <label for="calendar-week">Week <select id="calendar-week">${Cal.weeks.map((w,i)=>`<option value="${i}">${i+1} · ${fmt(w.days[0].id)} · ${esc(w.title)}</option>`).join('')}</select></label>
-    <button class="btn btn-sm" type="button" id="calendar-forward" aria-label="Next week">→</button><button class="btn btn-sm btn-ghost" type="button" id="calendar-current">Jump to current week</button></div>
-    <div class="calendar-weekline"><div><p class="kicker" id="calendar-phase"></p><h3 id="calendar-week-title"></h3></div><p id="calendar-range"></p></div>
-    <div id="calendar-days"></div><p class="small workspace-muted" id="calendar-save" role="status"></p>`;
-  const filters={weekday:'short',day:'numeric',month:'short'};
-  function session(d){
-    return `<article class="calendar-day ${done[d.id]?'is-done':''}" id="${d.id}">
-      <time datetime="${d.id}"><b>${Cal.format(d.id,{day:'2-digit'})}</b><span>${Cal.format(d.id,{weekday:'short'})}</span></time>
-      <div class="calendar-day-body"><p class="kicker">${d.id===now?'TODAY · ':''}${d.kind==='bridge'?'OPTIONAL · ':''}${d.minutes} MIN</p><h4>${esc(d.name)}</h4>
-        <ol><li><b>5m · Recall</b> ${esc(d.recall)}</li><li><b>20m · Do</b> ${esc(d.work)}</li><li><b>5m · Check</b> ${esc(d.proof)}</li></ol>
-        <div class="workspace-actions"><a class="btn btn-sm" href="${esc(d.link)}">Open study material →</a><label class="calendar-tick"><input type="checkbox" data-session="${d.id}" ${done[d.id]?'checked':''}><span>Done</span><span class="sr-only">: ${esc(d.name)}</span></label></div></div></article>`;
+  const $=id=>document.getElementById(id), host=$('calendar');
+  if(!host)return;
+  const {today,addDays,shiftMonth,mondayOffset,monthWeeks,formatDay,formatMonth}=Cal;
+  const {esc,calendarTypes,isCalendarDay}=CS;
+  const days=$('calendar-days'), agenda=$('calendar-agenda'), editor=$('calendar-editor'), form=$('calendar-event-form');
+  const initial=new URLSearchParams(location.search).get('date');
+  let selected=isCalendarDay(initial)?initial:today(), month=shiftMonth(selected,0), editing=null;
+  const dayButton=key=>days.querySelector(`[data-calendar-date="${key}"]`);
+  $('event-type').innerHTML=Object.entries(calendarTypes).map(([id,label])=>`<option value="${id}">${label}</option>`).join('');
+
+  function render() {
+    const byDate=new Map();
+    for(const entry of Object.entries(CS.calendarEvents())) {
+      const date=entry[1].date;
+      if(!byDate.has(date))byDate.set(date,[]);
+      byDate.get(date).push(entry);
+    }
+    for(const list of byDate.values())list.sort(([,a],[,b])=>a.time.localeCompare(b.time)||a.title.localeCompare(b.title));
+    const current=today();
+    $('calendar-title').textContent=formatMonth(month);
+    $('calendar-prev').disabled=!isCalendarDay(shiftMonth(month,-1));
+    $('calendar-next').disabled=!isCalendarDay(shiftMonth(month,1));
+    days.innerHTML=monthWeeks(month).map(week=>`<tr>${week.map((key,i)=>{
+      const events=byDate.get(key)||[], inMonth=key.slice(0,7)===month.slice(0,7), active=key===selected;
+      const classes=[i===5?'saturday':i===6?'sunday':'',inMonth?'':'other-month'].join(' ');
+      const chips=events.slice(0,2).map(([,e])=>`<span class="month-chip ${e.type}${e.done?' is-done':''}">${esc(e.title)}</span>`).join('');
+      return `<td class="${classes}"><button class="month-day" type="button" data-calendar-date="${key}" aria-pressed="${active}" ${key===current?'aria-current="date"':''} ${isCalendarDay(key)?'':'disabled'} tabindex="${active?0:-1}" aria-label="${formatDay(key)}${events.length?`, ${CS.plural(events.length,'event')}`:''}"><time datetime="${key}">${Number(key.slice(-2))}</time><span class="month-chips" aria-hidden="true">${chips}${events.length>2?`<span class="month-more">+${events.length-2} more</span>`:''}</span>${events.length?`<span class="month-count" aria-hidden="true">${events.length}</span>`:''}</button></td>`;
+    }).join('')}</tr>`).join('');
+    $('calendar-day-title').textContent=formatDay(selected);
+    const list=byDate.get(selected)||[];
+    agenda.innerHTML=list.length?`<ul class="day-events">${list.map(([id,e])=>`<li class="day-event ${e.type}"><p class="day-event-meta">${calendarTypes[e.type]} · ${e.time?`<time datetime="${e.time}">${e.time}</time>`:'All day'}${e.done?' · Complete':''}</p><h3>${esc(e.title)}</h3>${e.notes?`<p class="day-event-notes">${esc(e.notes)}</p>`:''}<button class="btn btn-sm btn-ghost" data-edit-event="${esc(id)}" type="button" aria-label="Edit ${esc(e.title)}">Edit</button></li>`).join('')}</ul>`:'<p class="day-empty">No events on this day. Select any date to start planning.</p>';
   }
-  function paintWeek(){
-    const w=Cal.weeks[active];
-    $('#calendar-week').value=active;
-    $('#calendar-prev').disabled=active===0; $('#calendar-forward').disabled=active===Cal.weeks.length-1;
-    $('#calendar-phase').textContent=`WEEK ${active+1} · ${phase(active)}`;
-    $('#calendar-week-title').textContent=w.title;
-    $('#calendar-range').textContent=`${fmt(w.days[0].id)} – ${fmt(w.days.at(-1).id)}`;
-    $('#calendar-days').innerHTML=w.days.map(d=>d.kind==='study'?session(d):`<p class="calendar-rest"><time datetime="${d.id}">${fmt(d.id)}</time><span>Rest or catch up${d.id===now?' · Today':''}</span></p>`).join('');
+  function pick(key,focus=false) {
+    if(!isCalendarDay(key))return;
+    selected=key;month=shiftMonth(key,0);
+    $('calendar-status').textContent='';
+    render();
+    if(focus)dayButton(key)?.focus({preventScroll:true});
   }
-  function paintSummary(){
-    const stat=Cal.summary({done},now), until=Cal.daysBetween(now,Cal.PAPER1), next=stat.next;
-    let headline='Your next study block', subtitle=next?`${Cal.format(next.id,filters)} · ${next.minutes} minutes${next.kind==='bridge'?' · optional bridge':''}`:'No more blocks scheduled for today or later.';
-    if (now===Cal.PAPER1){headline='Paper 1 is this morning';subtitle='No study block today. Focus on the exam.';}
-    if (now===Cal.PAPER2){headline='Paper 2 is this morning';subtitle='No study block today. Good luck.';}
-    $('#calendar-next').innerHTML=`<div><p class="kicker">${esc(until>0?`${until} DAYS TO PAPER 1`:until===0?'PAPER 1 TODAY':'PAPER 1 DATE PASSED')}</p><h2>${esc(headline)}</h2><p>${esc(subtitle)}</p>
-      ${next&&now!==Cal.PAPER1?`<a class="btn btn-primary" href="#${next.id}" id="calendar-jump">${esc(next.name)} →</a>`:''}</div>
-      <div><p class="kicker">BEFORE PAPER 1</p><div class="calendar-progress-numbers"><strong>${stat.completed}<small> / ${stat.total} blocks</small></strong><span>${stat.minutes} minutes done</span></div>
-      <progress max="${stat.total}" value="${stat.completed}" aria-label="Paper 1 study blocks completed"></progress><p class="small">${stat.earlier?`${stat.earlier} earlier blocks remain available. No need to do them all.`:'Your check marks are saved on this browser.'}</p></div>`;
-    const jump=$('#calendar-jump');
-    if(jump)jump.onclick=e=>{e.preventDefault();if(next.kind==='study'){active=next.week;paintWeek();} const d=document.getElementById(next.id);history.replaceState(null,'','#'+d.id);d.scrollIntoView();d.querySelector('h4').setAttribute('tabindex','-1');d.querySelector('h4').focus({preventScroll:true});};
+  days.addEventListener('click',e=>{
+    const key=e.target.closest('[data-calendar-date]')?.dataset.calendarDate;
+    if(key)pick(key,true);
+  });
+  days.addEventListener('keydown',e=>{
+    const key=e.target.dataset.calendarDate;
+    if(!key || e.altKey || e.ctrlKey || e.metaKey)return;
+    const offsets={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-mondayOffset(key),End:6-mondayOffset(key)};
+    const dest=e.key==='PageUp'?shiftMonth(key,-1):e.key==='PageDown'?shiftMonth(key,1):Object.hasOwn(offsets,e.key)?addDays(key,offsets[e.key]):null;
+    if(dest){e.preventDefault();pick(dest,true);}
+  });
+  $('calendar-prev').onclick=()=>pick(shiftMonth(month,-1));
+  $('calendar-next').onclick=()=>pick(shiftMonth(month,1));
+  $('calendar-today').onclick=()=>pick(today());
+  $('calendar-add').onclick=()=>open();
+  agenda.addEventListener('click',e=>{
+    const id=e.target.closest('[data-edit-event]')?.dataset.editEvent;
+    if(id)open(id);
+  });
+
+  function open(id=null) {
+    const event=id?CS.calendarEvents()[id]:null;
+    if(id && !event)return;
+    editing=id;
+    $('calendar-editor-title').textContent=id?'Edit event':'Add event';
+    $('event-title').value=event?.title||'';
+    $('event-date').value=event?.date||selected;
+    $('event-time').value=event?.time||'';
+    $('event-type').value=event?.type||'study';
+    $('event-notes').value=event?.notes||'';
+    $('event-complete').checked=event?.done||false;
+    $('calendar-form-message').textContent='';
+    $('calendar-delete').hidden=!id;
+    editor.showModal();
+    $('event-title').focus();
   }
-  $('#calendar-week').onchange=e=>{active=Number(e.target.value);paintWeek();};
-  function stepWeek(step){active+=step;paintWeek();if(document.activeElement.disabled)$('#calendar-week').focus();}
-  $('#calendar-prev').onclick=()=>stepWeek(-1);
-  $('#calendar-forward').onclick=()=>stepWeek(1);
-  $('#calendar-current').onclick=()=>{active=first;paintWeek();$('#calendar-week').focus();};
-  function savedChange(event){
-    const target=event.target;
-    if (!target.matches('[data-session]'))return;
-    if (target.checked)done[target.dataset.session]=true;else delete done[target.dataset.session];
-    target.closest('.calendar-day').classList.toggle('is-done',target.checked);
-    $('#calendar-save').textContent=CS.save(Cal.KEY,{done})?'Completion updated.':'Storage is unavailable; this check may not persist.';
-    paintSummary();
+  function persist(id,event) {
+    try{
+      if(!CS.setCalendarEvent(id,event))throw Error('Could not save to this browser. Check your storage settings and try again.');
+      editor.close();
+      pick(event?.date||selected);
+      $('calendar-status').textContent=event?'Event saved.':'Event deleted.';
+      const editButton=event && [...agenda.querySelectorAll('button')].find(b=>b.dataset.editEvent===id);
+      (editButton||$('calendar-add')).focus();
+    }catch(error){$('calendar-form-message').textContent=error.message;}
   }
-  ui.onchange=savedChange;
-  $('#calendar-bridge').onchange=savedChange;
-  $('#calendar-export').onclick=()=>{
-    const url=URL.createObjectURL(new Blob([Cal.ics()],{type:'text/calendar;charset=utf-8'}));
-    const a=document.createElement('a');a.download='CS9618-May-2027-study-plan.ics';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    persist(editing||CS.uid('event'),{
+      date:$('event-date').value,title:$('event-title').value.trim(),time:$('event-time').value,
+      type:$('event-type').value,notes:$('event-notes').value.trim(),done:$('event-complete').checked
+    });
   };
-  window.addEventListener('storage',e=>{if(e.key&&e.key!==Cal.KEY)return;done=Cal.normalise(CS.load(Cal.KEY,{}));paintAll();});
-  window.addEventListener('cs9618:restored',()=>{done=Cal.normalise(CS.load(Cal.KEY,{}));paintAll();});
-  function paintAll(){paintWeek();paintSummary();$('#calendar-bridge').innerHTML=Cal.bridge.map(session).join('');}
-  paintAll();
-  if(openDate&&document.getElementById(openDate))window.addEventListener('load',()=>document.getElementById(openDate)?.scrollIntoView(),{once:true});
+  $('calendar-cancel').onclick=()=>editor.close();
+  $('calendar-delete').onclick=()=>{if(editing && confirm('Delete this calendar event?'))persist(editing,null);};
+  window.addEventListener('cs9618:restored',render);
+  window.addEventListener('storage',e=>{if(!e.key || e.key===CS.KEYS.calendar)render();});
+  render();
+  host.hidden=false;
 })(window.CS,window.StudyCalendar);

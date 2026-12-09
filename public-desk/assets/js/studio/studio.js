@@ -28,6 +28,7 @@
   $('#studio-tracks').innerHTML=tracks.map(t=>`<a href="${link(t)}" ${t===track?'aria-current="page"':''}><span class="track-glyph" aria-hidden="true">${esc(t.symbol)}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.label)}</small></span></a>`).join('');
   $('#studio-course').innerHTML=`<section class="studio-course" id="lesson" aria-labelledby="lesson-title">
     <aside class="studio-outline" aria-label="${esc(track.name)} lessons"><p class="kicker">${esc(track.name.toUpperCase())} TRACK</p><strong id="studio-track-count"></strong>
+      ${track.id==='pseudocode'?'<a class="studio-outline-library" href="#library"><strong>Library ↓</strong><small>AS pseudocode syntax &amp; worked examples</small></a>':''}
       <ol>${track.lessons.map((l,i)=>`<li><a href="${link(track,l)}" ${l===lesson?'aria-current="page"':''}><b>${String(i+1).padStart(2,'0')}</b><span>${esc(l.title)}${groups[l.id]?.length?`<small>${groups[l.id].length} exercises</small>`:''}</span><i data-lesson-status="${l.id}"></i></a></li>`).join('')}</ol>
       ${allExercises.length?`<div class="studio-outline-practice"><a href="#your-turn">Practise this topic ↓</a><small id="studio-bank-count"></small></div>`:''}
       <p>${esc(track.intro)}</p>${track.reading?`<a href="${esc(track.reading[1])}" target="_blank" rel="noopener">${esc(track.reading[0])} ↗</a>`:''}${track.id==='pseudocode'?'<a class="studio-longlab" href="pseudocode.html">Full pseudocode lab →</a>':''}

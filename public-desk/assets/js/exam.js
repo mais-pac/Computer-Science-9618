@@ -212,7 +212,7 @@
         <div class="stack">
           <div class="row" style="gap:8px">
             <a class="btn btn-sm btn-ghost" href="exams.html">${CS.icon('arrowLeft')} All exams</a>
-            <span class="badge ${exam.origin === 'teacher' ? 'outline' : 'purple'}">${exam.provenance === 'teacher-topic-reconstruction' ? 'AI reconstruction' : mock ? 'Teacher mock' : exam.origin === 'teacher' ? 'Teacher test' : 'AI generated'}</span>
+            <span class="badge ${exam.origin === 'teacher' ? 'outline' : 'purple'}">${mock ? 'Teacher mock' : exam.origin === 'teacher' ? 'Teacher test' : /reconstruction$/.test(exam.provenance || '') ? 'Study Desk reconstruction' : exam.origin === 'ai' ? 'Study Desk practice' : 'Custom'}</span>
             ${exam.chapter ? `<span class="badge outline">Chapter ${CS.esc(exam.chapter)}</span>` : ''}
             <span class="badge outline">${exam.paper === 'paper-1' ? 'Paper 1 · Theory' : 'Paper 2 · Programming'}</span>
           </div>
@@ -701,7 +701,7 @@
     const exam = await CS.getExam(result.examId);
     if (!exam || !result.answers || typeof result.answers !== 'object' ||
         (result.order && !matchesQuestions(result.order, exam))) {
-      host.innerHTML = `<div class="empty"><h1>${CS.esc(result.examTitle || 'Saved attempt')}</h1>
+      host.innerHTML = `<div class="empty"><h1>${CS.esc(CS.practiceTitle(result.examTitle,result.origin) || 'Saved attempt')}</h1>
         <p>Saved score: <strong>${CS.esc(result.marks)}/${CS.esc(result.total)}</strong>. The full review is not on this browser.</p>
         <p>If you have the original attempt and timed set on another Study Desk, export a backup with timed sets and restore it here.</p>
         <a class="btn" href="progress.html#history">Attempt history →</a></div>`;
@@ -709,7 +709,8 @@
     }
     result.ticks ||= {};
 
-    document.title = 'Result · ' + result.examTitle;
+    const attemptTitle = CS.practiceTitle(result.examTitle,result.origin) || exam.title;
+    document.title = 'Result · ' + attemptTitle;
     const mock = isTeacherMock(exam);
 
     const breakdown = () => CS.summarise({ answers: result.answers }, exam, result.ticks);
@@ -736,7 +737,7 @@
             <span class="badge ${result.autoSubmitted ? 'yellow' : 'outline'}">${result.autoSubmitted ? 'Auto-submitted (time up)' : 'Submitted'}</span>
             <span class="badge outline">${CS.esc(CS.fmtDate(result.finishedAt))}</span>
           </div>
-          <h1>${CS.esc(result.examTitle)}</h1>
+          <h1>${CS.esc(attemptTitle)}</h1>
           <div class="grid grid-2">
             <div class="card row" style="gap:20px;align-items:center">
               <div class="score-ring" style="--p:${pct}"><div>

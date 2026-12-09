@@ -1,0 +1,55 @@
+/* Monday-first month board and a separate agenda that stays readable on phones. */
+.month-layout {--sat-bg:color-mix(in srgb,#d89a4e 17%,var(--card));--sat-fg:light-dark(#784208,#ffca8a);--sun-bg:color-mix(in srgb,#62a9a1 17%,var(--card));--sun-fg:light-dark(#215b54,#a2dfd5);display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,.32fr);align-items:start;gap:clamp(8px,2vw,20px)}
+.month-board {min-width:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+.month-toolbar,.month-controls {display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.month-toolbar {justify-content:space-between;padding:clamp(8px,2vw,15px);border-bottom:1px solid var(--border)}
+.month-toolbar h2 {margin:0;font:400 clamp(1.25rem,3.8vw,2.3rem)/1.04 var(--serif);letter-spacing:-.035em}
+.month-controls .btn {justify-content:center;min-width:40px;min-height:40px;padding:4px 9px}
+.month-controls span {font-size:1.4rem;line-height:1}
+.month-grid {width:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0}
+.month-grid :is(th,td) {border-inline-end:1px solid var(--border);border-bottom:1px solid var(--border);padding:0;vertical-align:top}
+.month-grid :is(th,td):last-child {border-inline-end:0}
+.month-grid tr:last-child td {border-bottom:0}
+.month-grid th {padding:8px 1px;text-align:center;font:700 .73rem/1 var(--mono);text-transform:uppercase;letter-spacing:.025em;background:var(--bg-2);color:var(--fg-dim)}
+.month-grid .saturday {background:var(--sat-bg);color:var(--sat-fg,var(--fg))}
+.month-grid .sunday {background:var(--sun-bg);color:var(--sun-fg,var(--fg))}
+.month-grid .other-month {background:color-mix(in srgb,var(--bg-2) 48%,transparent);color:var(--fg-dim)}
+.month-grid .other-month.saturday {background:var(--sat-bg)}
+.month-grid .other-month.sunday {background:var(--sun-bg)}
+.month-day {display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;min-height:clamp(62px,8vw,105px);padding:4px;border:0;border-radius:0;text-align:left;color:inherit;background:transparent;cursor:pointer;font:inherit}
+.month-day:hover,.month-day[aria-pressed="true"] {background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.month-day[aria-pressed="true"] {box-shadow:inset 0 0 0 2px var(--primary)}
+.month-day:focus-visible {outline:2px solid var(--fg);outline-offset:-3px}
+.month-day time {display:grid;place-items:center;width:24px;height:24px;color:inherit;font:650 .78rem/1 var(--mono)}
+.month-day[aria-current="date"] time {background:var(--primary);color:var(--primary-fg);border-radius:50%}
+.month-chips {display:grid;gap:3px;min-width:0}
+.month-chip {display:block;min-width:0;padding:2px 4px;border-inline-start:2px solid var(--event-accent,var(--primary));border-radius:3px;background:var(--bg-2);color:var(--fg);font-size:.68rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.month-chip.is-done {text-decoration:line-through}
+.month-more {font:500 .66rem/1.3 var(--mono);color:var(--fg-dim)}
+.month-count {display:none;color:var(--fg);background:var(--bg-2);border-radius:8px;text-align:center;font:650 .63rem/1.5 var(--mono)}
+.day-agenda h2 {font:400 clamp(1.3rem,2.3vw,1.85rem)/1.1 var(--serif);margin:0 0 8px}
+.day-agenda .month-note {margin:12px 0 0;font-size:.8rem}
+#calendar-status {margin:5px 0 0}
+#calendar-status:empty,#calendar-form-message:empty {display:none}
+.day-events {list-style:none;display:grid;gap:7px;margin:0 0 9px;padding:0}
+.day-event {min-width:0;background:var(--bg-2);padding:8px;border-inline-start:3px solid var(--event-accent,var(--primary));border-radius:5px}
+.month-layout .exam {--event-accent:var(--primary)}
+.month-layout .study {--event-accent:var(--green)}
+.month-layout .deadline {--event-accent:#a26b23}
+.month-layout .personal {--event-accent:#8772bc}
+.day-event h3,.day-event .day-event-notes {overflow-wrap:anywhere;margin:0 0 4px}
+.day-agenda .day-event-meta {font:650 .71rem/1.25 var(--mono);margin:0 0 4px}
+.day-event .day-event-notes {white-space:pre-wrap;font-size:.82rem}
+.calendar-editor {width:min(440px,calc(100% - 22px));max-height:calc(100dvh - 22px);border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);padding:clamp(12px,4vw,20px)}
+.calendar-editor::backdrop {background:#17100b9c}
+.calendar-editor :is(h2,.kicker) {margin:0 0 7px}
+.calendar-editor label {display:block;font-size:.82rem;font-weight:700;margin:9px 0 4px}
+.calendar-editor :is(input:not([type="checkbox"]),select,textarea) {display:block;width:100%;min-width:0;font-size:1rem}
+.calendar-editor :is(input[type="date"],input[type="time"]) {min-height:40px;padding:6px;background:var(--bg-2);border:1px solid var(--border);border-radius:9px;color:var(--fg);font-family:inherit}
+.calendar-editor textarea {resize:vertical}
+.event-fields {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.event-fields > div {min-width:0}
+.calendar-editor .event-completion {display:flex;align-items:center;gap:7px;margin-block:10px}
+.calendar-editor input[type="checkbox"] {width:17px;height:17px;accent-color:var(--primary)}
+@media(max-width:850px){.month-layout{grid-template-columns:minmax(0,1fr)}.day-agenda{min-width:0}}
+@media(max-width:540px){.month-chips{display:none}.month-count{display:block}.month-day{min-height:56px;padding:2px;align-items:center}.month-count{min-width:16px}.month-grid th{font-size:.65rem}.month-day:focus-visible{outline-offset:-2px}}

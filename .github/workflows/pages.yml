@@ -8,6 +8,8 @@ on:
       - .node-version
       - package*.json
       - public-desk/**
+      - wrangler.owner.jsonc
+      - worker/owner/**
       - content/exams/**
       - scripts/*pages*.mjs
       - scripts/lib/pages-*.mjs
@@ -44,6 +46,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:pages
+      - name: Verify the owner-only Worker gate
+        run: |
+          npm ci --prefix worker/owner
+          npm test --prefix worker/owner
       - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
         name: Upload audited Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -101,15 +107,24 @@ jobs:
           grep -Fq '72 worked solutions' /tmp/cs9618-worked.html
           grep -Fq 'id="site-links"' /tmp/cs9618-worked.html
           get 'calendar-plan.html' > /tmp/cs9618-calendar.html
-          grep -Fq 'Calendar plan' /tmp/cs9618-calendar.html
+          grep -Fq 'Your calendar.' /tmp/cs9618-calendar.html
+          grep -Fq 'id="calendar-prev"' /tmp/cs9618-calendar.html
+          grep -Fq 'class="saturday"' /tmp/cs9618-calendar.html
+          grep -Fq 'class="sunday"' /tmp/cs9618-calendar.html
+          if grep -Fq 'calendar-weeks.js' /tmp/cs9618-calendar.html; then
+            echo 'The retired fixed schedule must not be loaded'; exit 1
+          fi
           get 'exams.html' > /tmp/cs9618-exams.html
           grep -Fq 'id="examList"' /tmp/cs9618-exams.html
           get 'assets/js/timed-practice.js' > /tmp/cs9618-timed.js
           grep -Fq 'Restore a backup' /tmp/cs9618-timed.js
           grep -Fq 'id="teacher-quizzes"' /tmp/cs9618-timed.js
           grep -Fq 'Import classroom sets' /tmp/cs9618-timed.js
+          grep -Fq 'Study Desk practice' /tmp/cs9618-timed.js
           get 'coding-studio.html' > /tmp/cs9618-studio.html
           grep -Fq 'assets/js/studio/practice.js' /tmp/cs9618-studio.html
+          grep -Fq 'Pseudocode Library' /tmp/cs9618-studio.html
+          grep -Fq 'pseudocode.html?library=bubble-sort#library-example' /tmp/cs9618-studio.html
           get 'assets/js/studio/practice.js' > /tmp/cs9618-studio-practice.js
           grep -Fq '"id":"pc-trip-total"' /tmp/cs9618-studio-practice.js
           grep -Fq '"id":"pc-file-merge"' /tmp/cs9618-studio-practice.js

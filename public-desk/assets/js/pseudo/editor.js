@@ -233,7 +233,17 @@ CLOSEFILE "uppercase.txt"` }
   const route = new URLSearchParams(location.search);
   const practiceId = route.get('exercise');
   const topic = Object.entries(window.PseudocodePractice||{}).find(([,group])=>group.some(q=>q.id===practiceId));
-  if (topic) {
+  const libraryId = route.get('library');
+  const library = window.PseudocodeLibraryExamples || {};
+  if (Object.hasOwn(library, libraryId)) {
+    const sample=library[libraryId];
+    $('examples').selectedIndex=-1;
+    loadProgram(sample);
+    $('library-example-title').textContent=sample.title;
+    $('library-example-back').href=`coding-studio.html?track=pseudocode#library-${libraryId}`;
+    $('library-example').hidden=false;
+    if(location.hash==='#library-example')requestAnimationFrame(()=>$('library-example').scrollIntoView?.());
+  } else if (topic) {
     const CS=window.CS, q=topic[1].find(q=>q.id===practiceId), sample=q.cases[0];
     const draft=CS.load(CS.KEYS.studio,{})?.drafts?.[`pseudocode:${q.id}`]?.practice;
     let files=JSON.parse(sample.setup||'{}');
