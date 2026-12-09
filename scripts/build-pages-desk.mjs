@@ -143,7 +143,7 @@ const guides = [1,2].map(paper=>`<div class="topic-track"><h3>Paper ${paper}</h3
   <label class="mastery-check" hidden><input type="checkbox" value="${esc(t.id)}"> I passed this check without notes</label></div></details>`;
 }).join('\n')}</div>`).join('\n');
 const shares = [1,2].map(paper=>`<div class="plan-chart"><h3>Paper ${paper} <span>${roadmap.sample.papersPerComponent} variants</span></h3><ul>${plan.filter(t=>t.paper===paper).sort((a,b)=>b.share-a.share).map(t=>`<li><div><a href="#topic-${esc(t.id)}">${esc(t.name)}</a><strong>${t.share.toFixed(1)}%</strong></div><meter min="0" max="50" value="${t.share}" aria-label="${esc(t.name)} historical share">${t.share}%</meter><small>${t.papers}/${roadmap.sample.papersPerComponent} papers tagged</small></li>`).join('')}</ul></div>`).join('\n');
-const pages = ['index','master-plan','analysis','calendar-plan','coding-studio','study-plan','exams','progress','notes','pseudocode','logic-gates','exam','result','builder','questions'];
+const pages = ['index','credits','master-plan','analysis','calendar-plan','coding-studio','study-plan','exams','progress','notes','pseudocode','logic-gates','exam','result','builder','questions'];
 for (const name of pages) {
   let html = await readFile(new URL(`pages/${name}.html`,source),'utf8');
   if (name==='study-plan') html = html.replace('<!-- plan:topics:start -->\n<!-- plan:topics:end -->',guides)
