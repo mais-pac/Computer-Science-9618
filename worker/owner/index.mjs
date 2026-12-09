@@ -5,14 +5,51 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 const issuerPattern = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com$/;
 const audiencePattern = /^[0-9a-f]{64}$/i;
 const emailPattern = /^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/;
-const noCache = 'private, no-store';
+const privateHeaders = {
+  'Cache-Control':'private, no-store',
+  'X-Robots-Tag':'noindex, nofollow',
+  'Cross-Origin-Resource-Policy':'same-origin',
+  'Content-Security-Policy':"frame-ancestors 'none'",
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer'
+};
 let cachedIssuer, keys;
 
 function deny(status=403) {
   return new Response(status===405?'Method not allowed.':'Private Study Desk: owner sign-in required.',{
-    status, headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':noCache,'X-Robots-Tag':'noindex, nofollow',
+    status, headers:{...privateHeaders,'Content-Type':'text/plain; charset=utf-8',
       ...(status===405&&{Allow:'GET, HEAD'})}
   });
+}
+
+async function readTeacherSets(namespace) {
+  try {
+    const raw=await namespace.get('teacher-quizzes');
+    if (typeof raw!=='string' || raw.length>1_000_000) return null;
+    const backup=JSON.parse(raw);
+    if (backup?.app!=='cs9618-topical-quiz' || ![1,2].includes(backup.version) ||
+        Object.keys(backup).some(k=>!['app','version','timedSets'].includes(k)) ||
+        !Array.isArray(backup.timedSets) || !backup.timedSets.length || backup.timedSets.length>64 ||
+        !backup.timedSets.every(e=>e?.origin==='teacher' && typeof e.id==='string' && /^teacher-[a-z0-9-]{1,80}$/.test(e.id))) return null;
+    return backup.timedSets;
+  } catch {
+    // A missing or invalid optional value must not break the rest of the Desk.
+    return null;
+  }
+}
+
+async function serveAssets(request, env) {
+  const url=new URL(request.url);
+  if (url.pathname!=='/content/data.js' || !env.TEACHER_QUIZZES) return env.ASSETS.fetch(request);
+  // This variant can change independently of the static bundle. Ask for the
+  // whole public asset without forwarding conditional headers, ranges or cookies.
+  const asset=await env.ASSETS.fetch(new Request(url.origin+url.pathname,{method:request.method}));
+  if (!asset.ok) return asset;
+  const headers={'Content-Type':'application/javascript; charset=utf-8'};
+  if (request.method==='HEAD') return new Response(null,{headers});
+  const sets=await readTeacherSets(env.TEACHER_QUIZZES);
+  const data=sets ? `\nwindow.CS?.installHostedTeacherSets?.(JSON.parse(${JSON.stringify(JSON.stringify(sets)).replace(/</g,'\\u003c')}));\n` : '';
+  return new Response((await asset.text())+data,{headers});
 }
 
 export default {
@@ -41,10 +78,9 @@ export default {
     }
 
     if (request.method!=='GET' && request.method!=='HEAD') return deny(405);
-    const asset=await env.ASSETS.fetch(request);
+    const asset=await serveAssets(request,env);
     const response=new Response(asset.body,asset);
-    response.headers.set('Cache-Control',noCache);
-    response.headers.set('X-Robots-Tag','noindex, nofollow');
+    for (const [name,value] of Object.entries(privateHeaders)) response.headers.set(name,value);
     return response;
   }
 };

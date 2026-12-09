@@ -88,6 +88,10 @@ jobs:
           get '' > /tmp/cs9618-home.html
           grep -Fq 'id="desk-heading"' /tmp/cs9618-home.html
           grep -Fq 'id="site-links"' /tmp/cs9618-home.html
+          grep -Fq 'href="credits.html"' /tmp/cs9618-home.html
+          get 'credits.html' > /tmp/cs9618-credits.html
+          grep -Fq 'Licensing &amp; credits' /tmp/cs9618-credits.html
+          grep -Fq 'https://github.com/mais-pac/study-desk' /tmp/cs9618-credits.html
           get 'index.html' > /tmp/cs9618-index.html
           cmp /tmp/cs9618-home.html /tmp/cs9618-index.html
           grep -Fq 'href="master-plan.html"' /tmp/cs9618-index.html

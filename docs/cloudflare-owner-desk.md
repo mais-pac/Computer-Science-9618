@@ -1,41 +1,45 @@
-# A private `study-desk` address on Cloudflare
+# Publish your owner-only Study Desk on Cloudflare
 
-Use a **Worker with Cloudflare Access**, not the legacy Worker or the Pages preview-only privacy toggle. The free hobby URL will look like `https://study-desk.<your-workers-subdomain>.workers.dev`. The account subdomain is shown under **Workers & Pages**. Cloudflare determines availability; if `study-desk` is already a Worker in your account, choose a different name before deploying rather than overwriting it.
+Use **Cloudflare Workers + Zero Trust Access**, not Cloudflare Pages preview protection. GitHub supplies the code; Access controls who can visit. There is no public sign-up. You sign in with your own email and an email code or an identity provider you manage. The Worker independently verifies the signed Access token and exact email before returning any page, script, or quiz. It denies access when settings are missing.
 
-The Worker in [`wrangler.owner.jsonc`](../wrangler.owner.jsonc) runs the audited Desk build. Cloudflare presents the login; the Worker also checks the signed application token and exact owner email **before returning a page or an asset**. With no configuration or an invalid token it returns 403, never the site. There is no sign-up page or shared password. Quiz definitions, answers, calendar events, and drafts stay in the browser you import or create them in. This setup does **not** replace the Node installation's separate student sync or server-side PDF library.
+## Fast path: use your Git-connected Worker
 
-## If you want to sit the mock first
+1. Open [Cloudflare → Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) and select the Git-linked **`computer-science-9618`** Worker. The GitHub rename to `mais-pac/study-desk` does not rename the Worker. In **Settings → Build**, check the repo is `mais-pac/study-desk`, production branch is `main`, and use these settings. Turn off non-production branch builds. This deploys the audited Study Desk, not the full Node site.
 
-Download the teacher-quiz JSON from your **restricted Google Drive** using the same Google account that owns it. In the Desk, open **Timed Practice → Teacher quizzes → Import classroom sets → Import backup**. Select that JSON (not a PDF). Choose **Open mock** or **Resume mock**, then start when you're ready for the timer. The import is local to that browser and address, so repeat it on a new device or export a backup with your progress to carry it over. Keep the file off shared drives and out of this public repository. On iPhone, save the download in Files first.
+   | Setting | Value |
+   | --- | --- |
+   | Root directory | `/` (repository root) |
+   | Build command | `npm ci --include=dev --no-audit --no-fund` |
+   | Deploy command | `npx --yes wrangler@4.172.1 deploy` |
+   | Build variable `NODE_VERSION` (if a version override is needed) | `22.22.3` |
 
-## Set up the owner-only Worker
-
-1. In your Cloudflare account, enable [Cloudflare Zero Trust](https://developers.cloudflare.com/cloudflare-one/setup/) on the Free plan and note its team domain (`https://<team-name>.cloudflareaccess.com`). This is distinct from your `workers.dev` subdomain. Enable an identity provider you control or use Cloudflare's email **One-time PIN**. Protect that login or mailbox with MFA. Do not put your email, login codes, or tokens in this repo or in chat.
-2. **Use a new Worker for this setup.** A Git connection only grants build access. The default `wrangler.jsonc` is for the guest edition, not the owner-only Worker. Do not deploy `build/worker-site` or the repository root to any public hostname. If Cloudflare already runs another Worker/Pages project from this repository, check its production URL, preview URLs, routes and build settings separately. This setup will not change them. Change or disable that project's deployment if it serves classroom materials without access control.
-3. From a clean checkout with Node.js 22.13 or newer, run these commands. Wrangler opens Cloudflare's own login page if needed. Make sure it's your account; check the Worker name in the dashboard before approving the deploy. This first deployment contains only the guest-safe assets and is **blocked** until configured.
-
-   ```sh
-   npm ci
-   npm run test:pages
-   npm ci --prefix worker/owner
-   npm test --prefix worker/owner
-   npx wrangler@4.172.1 deploy --config wrangler.owner.jsonc
-   ```
-
-   For later Git-connected releases of **this** Worker, the build must run `npm ci && npm run test:pages && npm ci --prefix worker/owner && npm test --prefix worker/owner`. Set the deploy command to `npx wrangler@4.172.1 deploy --config wrangler.owner.jsonc`. Keep automatic branch previews off. For personal use the manual deploy above is enough.
-4. In **Workers & Pages → study-desk → Access**, protect **All traffic**, not just previews. In **Zero Trust → Access controls → Applications**, edit the policy for that Worker to have only **Allow → Include → Emails → your exact email address**. Remove any temporary policy that allows an entire domain, account, or everyone. Do not add a bypass or service token. Check that the intended login method is enabled. If a separate hostname-level policy already exists, check that it does not supersede the owner-only policy.
-5. From the same Access application, copy the **Application Audience (AUD) Tag** (under **Additional settings**). Under the Worker's **Settings → Variables and Secrets**, set these values *in the dashboard* and deploy the settings. Store the owner email as an encrypted secret.
+   Retry the latest **main** build after saving. The deploy command builds the reviewed static artifact and bundles the login check. Don't deploy `build/worker-site` or the repository root as static files. If your connected project is **Pages** (`*.pages.dev`), create a **Worker** instead; Pages preview protection does not cover its production URL.
+2. Enable [Zero Trust](https://developers.cloudflare.com/cloudflare-one/setup/) if you haven't already. On the Worker, choose **Access → Protect this Worker behind Access → All traffic → Apply Access**. In **Zero Trust → Access controls → Applications**, edit that Worker’s policy to **Allow → Include → Emails → your exact email only**. Turn on **One-time PIN** or your identity provider. Remove any broader Allow, Bypass or service-token rule and review hostname/path overrides. Use MFA on your mailbox or identity provider. Do not put your credentials or sign-in codes in chat or Git.
+3. Copy the Access application's **Application Audience (AUD) Tag** from its **Additional settings**. In the same Worker's **Settings → Variables and Secrets**, add these three runtime values, then deploy the settings:
 
    | Name | Value |
    | --- | --- |
-   | `CF_ACCESS_TEAM_DOMAIN` | Exact Zero Trust team URL `https://<team-name>.cloudflareaccess.com`, no trailing slash |
-   | `CF_ACCESS_AUD` | The 64-character AUD tag from this Access application |
-   | `STUDY_DESK_OWNER_EMAIL` | The exact email allowed by the Access policy |
+   | `CF_ACCESS_TEAM_DOMAIN` | Your exact `https://<team>.cloudflareaccess.com` URL, without a trailing slash (not the `workers.dev` address) |
+   | `CF_ACCESS_AUD` | The 64-character AUD tag from this Worker’s Access application |
+   | `STUDY_DESK_OWNER_EMAIL` | The same exact email as the policy; store as an encrypted secret |
 
-6. Verify with a new private browser window: opening `/`, `/exams.html`, or `/content/data.js` must show the Access sign-in or be denied, never return the Desk or its data. Confirm a different account cannot enter, then sign in with your own email and verify both the site and assets load. Copy the actual HTTPS URL from **Domains & Routes**. Only after these checks, import your JSON there using **Teacher quizzes**. The Worker ships without that file.
+4. Copy the real HTTPS address from **Settings → Domains & Routes**. In a fresh private window, open `/`, `/exams.html`, and `/content/data.js`. Each must show the Access login or deny access, not return site files. Verify an unapproved email is refused and that your email opens the Desk. If you have other routes or an older Pages project, check or disable those separately. Do not add classroom data to a deployment that hasn't passed this check.
 
-For sign-out, open `/cdn-cgi/access/logout` on your Desk's host. Signing out does not erase browser-local work. Use a personal browser profile; export a private backup before clearing site data. If you're moving from GitHub Pages or the Node host, **Progress → Backup / restore** transfers supported attempts, drafts and sets, but not accounts or login sessions.
+## Open Teacher quizzes
 
-A protected Worker doesn't make GitHub private. Some legacy teacher chapter files are already tracked in this public repository. Restricting the Drive file and the new Worker won't remove prior public copies or Git history. Don't put new classroom material in Git.
+**Use it now:** Download the definitions-only JSON from your owner-restricted Drive. While signed in to your verified Cloudflare URL, choose **Timed Practice → Teacher quizzes → Import classroom sets → Import backup → Open mock → Start exam**. This is a local import in that browser; it does not publish the JSON or upload your work. On iPhone, save the file to Files first. If you don't have the Worker live yet, the same import works on [the public edition](https://mais-pac.github.io/study-desk/exams.html#teacher-quizzes) without uploading the file, but the public site itself does not require a login.
 
-**Cloudflare documentation:** [Workers subdomains](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) · [Protect a Worker with Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) · [Why to verify Access tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
+**Have the six sets appear automatically on every signed-in device:** In [Cloudflare → Workers KV](https://dash.cloudflare.com/?to=/:account/workers/kv/namespaces), create a dedicated namespace named `study-desk-classroom`. Open **KV Pairs → Add entry**. Use `teacher-quizzes` as the key and the **raw contents of the definitions-only JSON** as the value. Do not use a full student-progress backup. In the Worker's **Bindings → Add binding → KV namespace**, bind it as `TEACHER_QUIZZES`, select `study-desk-classroom`, and deploy. Reload Timed Practice. The mock and five chapter quizzes should appear under **Teacher quizzes** without any browser import. The Worker only reads this key after owner authentication; it doesn't accept uploads. Check that a signed-out `/content/data.js` still returns no data. If a future Wrangler deploy removes the dashboard binding, reattach it to the same namespace; the value doesn't need to be uploaded again. Don't bind it to an unguarded Worker or share access to the namespace.
+
+**Your work:** Written answers, drafts, attempts and calendar events stay in the browser. The optional hosted JSON contains definitions only. Progress → Backup / restore moves supported browser records; it excludes hosted definitions, and it does not move login sessions. To learn offline or to move a hosted assessment to another installation, keep the original restricted definitions file. Sign out via `/cdn-cgi/access/logout` on your Worker address. Sign-out is not a device wipe: don't import or sit the mock in a shared browser profile.
+
+## Optional: use the Worker name `study-desk`
+
+The existing `computer-science-9618` Worker is the quickest path. The optional `wrangler.owner.jsonc` targets `study-desk.<your-account-subdomain>.workers.dev` if that name is available in your account. Create a new **Worker** with that matching name and the build settings above, changing the deploy command to `npx --yes wrangler@4.172.1 deploy --config wrangler.owner.jsonc`. Alternatively, run that command from a clean checkout after `npm ci` in your own Cloudflare-authorized terminal. Apply the Access policy and runtime settings to the new Worker too. A repo rename, custom domain, or different Worker name is not an Access rule.
+
+## What this does not make private
+
+- [GitHub Pages](https://mais-pac.github.io/study-desk/) and a public Git repository are separate from Cloudflare. To remove public access to the existing copy, first verify Cloudflare, then **unpublish GitHub Pages** and change the repository visibility to **private** if you want to restrict the source too. Review any alternate Cloudflare Pages or Worker URLs. Some legacy chapter files were tracked while the repo was public, so no setting can recall previous downloads, caches, or copies. Keep new classroom files out of Git.
+- The old [private Node install](private-host-quickstart.md) is a separate self-hosted application, not a URL that already exists. Its student accounts, SQLite and sync are not part of the Worker. For one owner, you don't need student sign-up, a database of passwords, or a second paid host.
+
+[Cloudflare Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) · [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Workers KV guide](https://developers.cloudflare.com/kv/get-started/)

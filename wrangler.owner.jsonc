@@ -1,11 +1,12 @@
 {
-  // Use this explicit config for the owner-only Worker, not the legacy Worker.
+  // Optional Worker name for a separate study-desk.workers.dev deployment.
   "name": "study-desk",
   "main": "worker/owner/index.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "preview_urls": false,
   "keep_vars": true,
+  "build": { "command": "npm ci --prefix worker/owner --no-audit --no-fund && npm run build:pages" },
   "assets": {
     "directory": "./build/pages-desk",
     "binding": "ASSETS",

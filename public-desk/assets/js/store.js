@@ -21,7 +21,11 @@ window.CS = window.CS || {};
   const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   const obj = v => record(v) ? v : {};
   const key = k => typeof k === 'string' && /^[a-z\d_.:-]{1,128}$/i.test(k) && !Object.hasOwn(Object.prototype,k) && k!== 'prototype';
-  const builtIn = () => window.CS_EMBEDDED?.exams || {};
+  // Only the signed-in Worker can extend its content script. Keep hosted
+  // definitions in the page, not in browser storage or user backup files.
+  let hostedTeacher = null;
+  const builtIn = () => hostedTeacher ? {...hostedTeacher,...window.CS_EMBEDDED?.exams} : (window.CS_EMBEDDED?.exams || {});
+  CS.hostedTeacherCount = () => hostedTeacher ? Object.keys(hostedTeacher).length : 0;
   CS.KEYS = KEYS;
 
   const read = (k, fallback) => {
@@ -387,6 +391,21 @@ window.CS = window.CS || {};
     if (exam.totalMarks!==total) bad();
     return exam;
   }
+
+  CS.installHostedTeacherSets = sets => {
+    if (!list(sets,64) || !sets.length) return false;
+    const next=Object.create(null);
+    try {
+      for (const set of sets) {
+        validateExam(set);
+        if (set.origin!=='teacher' || !/^teacher-[a-z0-9-]{1,80}$/.test(set.id) ||
+            Object.hasOwn(next,set.id) || Object.hasOwn(window.CS_EMBEDDED?.exams || {},set.id)) return false;
+        next[set.id]=set;
+      }
+    } catch { return false; }
+    hostedTeacher=next;
+    return true;
+  };
 
   CS.readBackup = async file => {
     if (!file.size || file.size>8*1024*1024) throw Error('Choose a non-empty backup no larger than 8 MB.');
