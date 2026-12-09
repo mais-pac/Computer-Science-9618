@@ -8,6 +8,7 @@ on:
       - .node-version
       - package*.json
       - public-desk/**
+      - wrangler.jsonc
       - wrangler.owner.jsonc
       - worker/owner/**
       - content/exams/**

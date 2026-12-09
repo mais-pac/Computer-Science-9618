@@ -67,3 +67,11 @@ test('the owner Worker uses only audited Pages assets and checks every path firs
   assert.deepEqual(config.assets,{directory:'./build/pages-desk',binding:'ASSETS',run_worker_first:true});
   assert(!config.routes&&!config.route&&!config.vars&&!config.env);
 });
+
+
+test('the default Git-linked Worker also excludes the local full Desk',async()=>{
+  const config=JSON.parse(await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8'));
+  assert.equal(config.assets.directory,'./build/pages-desk');
+  assert.equal(config.build.command,'npm run build:pages');
+  assert.equal(config.preview_urls,false);
+});
