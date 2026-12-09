@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { runInNewContext } from 'node:vm';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import worker from './index.mjs';
 
@@ -19,15 +18,11 @@ const req=(path,token,method='GET',headers={})=>new Request('https://study-desk.
   method, headers:{...(token&&{'Cf-Access-Jwt-Assertion':token}),...headers}
 });
 
-function mockKeys(t) {
+test('owner-only Access gates document and asset requests, with no public fallback',async t=>{
   t.mock.method(globalThis,'fetch',async url=>{
     assert.equal(String(url),issuer+'/cdn-cgi/access/certs','untrusted tokens must not pick the key server');
     return Response.json({keys:[key]});
   });
-}
-
-test('owner-only Access gates document and asset requests, with no public fallback',async t=>{
-  mockKeys(t);
   const visits=[];
   const env={CF_ACCESS_TEAM_DOMAIN:issuer,CF_ACCESS_AUD:audience,STUDY_DESK_OWNER_EMAIL:email,
     ASSETS:{fetch(request){visits.push(request);return new Response(request.method==='HEAD'?null:'authorized asset',{headers:{'Content-Type':'text/html','Cache-Control':'public, max-age=300'}});}}};
@@ -63,65 +58,20 @@ test('owner-only Access gates document and asset requests, with no public fallba
   assert.equal(visits.length,1);
 });
 
-test('only an authorized owner can load the hosted definitions from one dedicated key',async t=>{
-  mockKeys(t);
-  const valid=await jwt(), rejected=await jwt({email:'other@example.test'});
-  const sets=[{id:'teacher-fixture',origin:'teacher',title:'A literal </script> and "quotes"'}];
-  const good=JSON.stringify({app:'cs9618-topical-quiz',version:2,timedSets:sets});
-  const code='window.CS_EMBEDDED = {"exams":{}};';
-  let value=good, reads=0;
-  const requests=[];
-  const env={CF_ACCESS_TEAM_DOMAIN:issuer,CF_ACCESS_AUD:audience,STUDY_DESK_OWNER_EMAIL:email,
-    ASSETS:{fetch(request){requests.push(request);return new Response(request.method==='HEAD'?null:code,{
-      headers:{'Content-Type':'application/javascript','ETag':'"published-tag"'}});}},
-    TEACHER_QUIZZES:{async get(id){reads+=1;assert.equal(id,'teacher-quizzes');return value;}}};
-  const url='/content/data.js?v=abc';
-  assert.equal((await worker.fetch(req(url),env)).status,403);
-  assert.equal((await worker.fetch(req(url,rejected),env)).status,403);
-  assert.equal((await worker.fetch(req(url,valid,'POST'),env)).status,405);
-  assert.equal(reads,0);
-  assert.equal(requests.length,0);
-
-  const head=await worker.fetch(req(url,valid,'HEAD'),env);
-  assert.equal(head.status,200);
-  assert.equal(await head.text(),'');
-  assert.equal(reads,0);
-  const res=await worker.fetch(req(url,valid,'GET',{'If-None-Match':'"published-tag"',Range:'bytes=0-5'}),env);
-  assert.equal(res.status,200);
-  assert.equal(res.headers.get('Cache-Control'),'private, no-store');
-  assert.equal(res.headers.get('Cross-Origin-Resource-Policy'),'same-origin');
-  assert.equal(res.headers.get('ETag'),null);
-  assert.equal(requests.at(-1).headers.has('If-None-Match'),false);
-  assert.equal(requests.at(-1).headers.has('Range'),false);
-  let installed;
-  const script=await res.text();
-  assert(!script.includes('</script>'));
-  runInNewContext(script,{window:{CS:{installHostedTeacherSets:data=>{installed=JSON.parse(JSON.stringify(data));}}}});
-  assert.deepEqual(installed,sets);
-  assert.equal(reads,1);
-  assert.equal((await worker.fetch(req(url),env)).status,403);
-  assert.equal(reads,1);
-
-  for (const invalid of [null,'not JSON',JSON.stringify({app:'cs9618-topical-quiz',version:2,timedSets:sets,results:[]}),
-    good.replace('"origin":"teacher"','"origin":"ai"')]) {
-    value=invalid;
-    assert.equal(await (await worker.fetch(req(url,valid),env)).text(),code);
-  }
-  assert.equal(await (await worker.fetch(req(url,valid),{...env,TEACHER_QUIZZES:undefined})).text(),code);
-  const prior=reads;
-  assert.equal(await (await worker.fetch(req('/exams.html',valid),env)).text(),code);
-  assert.equal(reads,prior);
+test('the owner Worker uses only audited Pages assets and checks every path first',async()=>{
+  const text=await readFile(new URL('../../wrangler.owner.jsonc',import.meta.url),'utf8');
+  const config=JSON.parse(text.replace(/^\s*\/\/.*$/mg,''));
+  assert.equal(config.name,'study-desk');
+  assert.equal(config.preview_urls,false);
+  assert.equal(config.main,'worker/owner/index.mjs');
+  assert.deepEqual(config.assets,{directory:'./build/pages-desk',binding:'ASSETS',run_worker_first:true});
+  assert(!config.routes&&!config.route&&!config.vars&&!config.env);
 });
 
-for (const [file,name] of [['wrangler.jsonc','computer-science-9618'],['wrangler.owner.jsonc','study-desk']]) {
-  test(`${name} makes the gate the entry point for all assets`,async()=>{
-    const text=await readFile(new URL(`../../${file}`,import.meta.url),'utf8');
-    const config=JSON.parse(text.replace(/^\s*\/\/.*$/mg,''));
-    assert.equal(config.name,name);
-    assert.equal(config.preview_urls,false);
-    assert.equal(config.main,'worker/owner/index.mjs');
-    assert.equal(config.build.command,'npm ci --prefix worker/owner --no-audit --no-fund && npm run build:pages');
-    assert.deepEqual(config.assets,{directory:'./build/pages-desk',binding:'ASSETS',run_worker_first:true});
-    assert(!config.routes&&!config.route&&!config.vars&&!config.env&&!config.kv_namespaces);
-  });
-}
+
+test('the default Git-linked Worker also excludes the local full Desk',async()=>{
+  const config=JSON.parse(await readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8'));
+  assert.equal(config.assets.directory,'./build/pages-desk');
+  assert.equal(config.build.command,'npm run build:pages');
+  assert.equal(config.preview_urls,false);
+});

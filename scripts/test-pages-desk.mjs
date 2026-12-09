@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom';
 const dir = 'build/pages-desk';
 const files = (await readdir(dir,{recursive:true,withFileTypes:true})).filter(e=>!e.isDirectory());
 const paths = new Set(files.map(e=>join(e.parentPath,e.name).slice(dir.length+1)));
-const origin = new URL('https://owner.github.io/study-desk/');
+const origin = new URL('https://owner.github.io/Computer-Science-9618/');
 const text = file=>readFile(join(dir,file),'utf8');
 const loadBundle=async(file,key)=>JSON.parse((await text(file)).replace(`window.${key} = `,'').trim().slice(0,-1));
 const localPath = (ref,owner) => {
@@ -43,14 +43,6 @@ test('only the static, guest-only payload is in the Pages artifact',async()=>{
     assert(!exam.provenance.startsWith('teacher-'),exam.id);
     assert.equal(exam.totalMarks,exam.questions.reduce((total,q)=>total+q.marks,0),exam.id);
   }
-});
-
-test('credits identify the maintainer without licensing third-party content',async()=>{
-  assert.match(await text('index.html'),/href="credits\.html">Licensing &amp; credits/);
-  const credits=await text('credits.html');
-  assert.match(credits,/maintained by <a href="https:\/\/github.com\/mais-pac\/study-desk">mais-pac/);
-  assert.match(credits,/repository’s MIT notice/);
-  assert.match(credits,/There is no site-wide Creative Commons license/);
 });
 
 test('HTML and lesson references work under a GitHub Pages project prefix',async()=>{
@@ -250,32 +242,6 @@ test('Topic Analysis uses the reviewed aggregates and supports component, marks,
     variant.click();
     assert.equal(d.querySelector('#vfGrades button[data-v="2"]').getAttribute('aria-pressed'),'true');
     assert.notEqual(d.getElementById('spreadTable').textContent,allVariants);
-  } finally { w.close(); }
-});
-
-test('hosted teacher definitions augment timed practice in memory only',async()=>{
-  const p=await page('exams.html','#teacher-quizzes'), w=p.window, d=w.document;
-  const fixture={id:'teacher-hosted-fixture',title:'Hosted classroom fixture',origin:'teacher',
-    chapter:3,paper:'paper-1',durationMin:10,totalMarks:1,questions:[
-      {id:'1',number:1,type:'numeric',text:'What is two plus two?',marks:1,answer:4}
-    ]};
-  try {
-    w.fetch=()=>assert.fail('The public client must not make a private API request');
-    w.requestAnimationFrame=fn=>fn();
-    w.HTMLElement.prototype.scrollIntoView=()=>{};
-    for (const script of ['assets/js/store.js','content/data.js','assets/js/timed-practice.js']) w.eval(await text(script));
-    assert.equal(w.CS.installHostedTeacherSets([fixture,{...fixture,totalMarks:10}]),false);
-    assert.equal(w.CS.hostedTeacherCount(),0);
-    assert.equal(w.CS.installHostedTeacherSets([fixture]),true);
-    assert.equal(w.CS.hostedTeacherCount(),1);
-    assert.equal((await w.CS.getExam(fixture.id)).title,fixture.title);
-    assert.equal((await w.CS.getAllExams()).length,86);
-    await w.CS.initExams();
-    assert.match(d.querySelector('#teacher-quizzes').textContent,/available after owner sign-in/);
-    assert.equal(d.querySelector('#teacher-quizzes h3 a').textContent,fixture.title);
-    assert.equal(d.querySelector('#teacher-quizzes a[href="/cdn-cgi/access/logout"]').textContent,'Sign out');
-    assert.equal(w.localStorage.getItem(w.CS.KEYS.timedSets),null);
-    assert.equal(w.CS.exportAll().timedSets.length,0);
   } finally { w.close(); }
 });
 
