@@ -10,6 +10,7 @@ const files = (await readdir(dir,{recursive:true,withFileTypes:true})).filter(e=
 const paths = new Set(files.map(e=>join(e.parentPath,e.name).slice(dir.length+1)));
 const origin = new URL('https://owner.github.io/Computer-Science-9618/');
 const text = file=>readFile(join(dir,file),'utf8');
+const loadBundle=async(file,key)=>JSON.parse((await text(file)).replace(`window.${key} = `,'').trim().slice(0,-1));
 const localPath = (ref,owner) => {
   const url = new URL(ref,new URL(owner,origin));
   if (url.origin!==origin.origin) return null;
@@ -62,6 +63,20 @@ test('HTML and lesson references work under a GitHub Pages project prefix',async
     assert(nav.querySelector('a[href$="past-papers.html"]'),`${file} loses the archive link`);
     for (const route of ['master-plan','analysis']) assert(nav.querySelector(`:scope > a[href$="${route}.html"]`),`${file} loses the ${route} link`);
     for (const route of ['study-plan','calendar-plan','paper-coverage']) assert(nav.querySelector(`details a[href$="${route}.html"]`),`${file} loses the ${route} link`);
+    if (file.startsWith('papers/')) {
+      const [,component,sitting,year]=file.match(/^papers\/9618-(\d+)-(mj|on)-(\d{4})\.html$/);
+      const box=d.querySelector('nav[aria-label="Paper resources"]');
+      const direct=[...box.querySelectorAll('a[href$=".pdf"]')];
+      assert.deepEqual(direct.map(a=>a.querySelector('strong').textContent),['Question paper PDF','Mark scheme PDF'],file);
+      const series=(sitting==='mj'?'s':'w')+year.slice(-2);
+      for (const [i,type] of ['qp','ms'].entries()) {
+        assert.equal(direct[i],box.querySelectorAll('a')[i],`${file}: the exact PDFs should lead`);
+        assert.equal(direct[i].href,`https://bestexamhelp.com/exam/cambridge-international-a-level/computer-science-9618/${year}/9618_${series}_${type}_${component}.pdf`,file);
+        assert.equal(direct[i].target,'_blank');
+        assert.match(direct[i].rel,/noopener/);
+      }
+      if (d.querySelector('#q1-scheme')) assert(box.querySelector('a[href="#q1-scheme"]'),`${file} lost the inline reader link`);
+    }
     const cards=[...d.querySelectorAll('.worked-question')];
     if (cards.length) workedEditions++;
     workedQuestions += cards.length;
@@ -85,12 +100,14 @@ test('HTML and lesson references work under a GitHub Pages project prefix',async
     }
     dom.window.close();
   }
-  for (const {target,fragment,file,ref} of references) assert(fragments.get(target)?.has(fragment),`${file}: no anchor for ${ref}`);
+  for (const {target,fragment,file,ref} of references) {
+    if (target==='coding-studio.html' && fragment==='your-turn') continue; // Checked after mounting Studio below.
+    assert(fragments.get(target)?.has(fragment),`${file}: no anchor for ${ref}`);
+  }
   assert.equal(schemes,563);
   assert.equal(workedQuestions,563);
   assert.equal(workedEditions,72);
   assert.equal((await text('study-plan.html')).match(/data-plan-skill=/g)?.length,129);
-  const loadBundle=async(file,key)=>JSON.parse((await text(file)).replace(`window.${key} = `,'').trim().slice(0,-1));
   const weeks=await loadBundle('assets/js/calendar-weeks.js','StudyWeeks');
   assert.equal(weeks.length,25);
   const days=weeks.flatMap(w=>w.days).filter(Boolean);
@@ -246,7 +263,10 @@ test('timed sets and progress restore locally from a private backup without chan
   ]};
   const r={id:'att-copy',examId:mock.id,examTitle:mock.title,paper:'paper-1',origin:'teacher',finishedAt:date,marks:1,total:2,answers:{'1':'My original answer','2':'3'},ticks:{'1':[false]}};
   const draft={id:'att-open',examId:mock.id,examTitle:mock.title,startedAt:date,endsAt:now+2700000,order:['1','2'],answers:{'1':'My draft answer'},flags:['1'],index:0};
-  const backup={app:'cs9618-topical-quiz',version:2,timedSets:[mock],results:[r],drafts:{[mock.id]:draft},calendar:{done:{'2026-11-18':true}}};
+  const chapters=[[1,2],[3],[4],[5],[6]].map(group=>({...mock,id:`local-quiz-fixture-${group.join('-')}`,
+    title:`Test teacher quiz ${group.join(' & ')}`,provenance:'teacher-source-transcription',chapter:group[0],chapters:group}));
+  const reconstruction={...chapters[0],id:'local-reconstruction-fixture',title:'Test AI reconstruction',origin:'ai',provenance:'class-topic-reconstruction'};
+  const backup={app:'cs9618-topical-quiz',version:2,timedSets:[mock,...chapters,reconstruction],results:[r],drafts:{[mock.id]:draft},calendar:{done:{'2026-11-18':true}}};
   try {
     for (const p of [target,visitor]) {
       p.window.fetch=()=>{assert.fail('Public timed practice should not fetch private data');};
@@ -257,20 +277,27 @@ test('timed sets and progress restore locally from a private backup without chan
     }
     const w=target.window, d=w.document, CS=w.CS;
     assert.match(d.getElementById('catalog-count').textContent,/^85 sets/);
-    assert.equal(d.querySelector('#teacher-quizzes'),null);
+    assert.match(d.querySelector('#teacher-quizzes').textContent,/No classroom sets/);
+    assert(d.querySelector('nav a[href="#teacher-quizzes"]'));
+    assert(d.getElementById('restore-teacher'));
     const blob=new w.File([JSON.stringify(backup)],'private-fixture.json',{type:'application/json'});
     assert.equal(typeof blob.text,'undefined'); // FileReader fallback, as on older file providers
     const result=CS.importAll(await CS.readBackup(blob),'merge');
-    assert.deepEqual({...result},{attempts:1,drafts:1,timedSets:1});
+    assert.deepEqual({...result},{attempts:1,drafts:1,timedSets:7});
     await CS.initExams();
-    assert.match(d.getElementById('catalog-count').textContent,/^86 sets/);
+    assert.match(d.getElementById('catalog-count').textContent,/^92 sets/);
     assert.match(d.querySelector('#teacher-quizzes .teacher-mock-card').textContent,/Resume mock/);
+    assert.match(d.querySelector('#teacher-quizzes').textContent,/6 teacher sets/);
+    assert.equal(d.querySelector('#teacher-quizzes details'),null);
+    assert.deepEqual([...d.querySelectorAll('#teacher-quizzes .teacher-set-list h3 a')].map(a=>new URL(a.href).searchParams.get('id')),chapters.map(e=>e.id));
+    assert.match(d.querySelector('#teacher-quizzes .practice-row').textContent,/Chapters 1 & 2/);
+    assert(!d.querySelector('#teacher-quizzes').textContent.includes(reconstruction.title));
     assert.equal((await CS.getExam(mock.id)).questions.length,2);
     assert.equal(CS.getDraft(mock.id).endsAt,draft.endsAt);
     assert.deepEqual(JSON.parse(JSON.stringify(CS.getDraft(mock.id).flags)),['1']);
     assert.equal(CS.results()[0].answers['1'],'My original answer');
     assert.equal(CS.load(CS.KEYS.calendar,{}).done['2026-11-18'],true);
-    assert.equal(CS.exportAll().timedSets.length,1);
+    assert.equal(CS.exportAll().timedSets.length,7);
     const collision={...mock,id:'studio-foundations-theory',title:'Not a published replacement'};
     const repeat=CS.importAll({...backup,results:[{...r,marks:0}],timedSets:[mock,collision]},'merge');
     assert.deepEqual({...repeat},{attempts:0,drafts:0,timedSets:0});
@@ -287,10 +314,144 @@ test('timed sets and progress restore locally from a private backup without chan
     try {
       assert.throws(()=>CS.importAll({...backup,timedSets:[{...mock,id:'another-mock'}],results:[{...r,id:'another-attempt'}]},'merge'),/could not restore/);
       assert.equal(w.localStorage.getItem(CS.KEYS.results),before);
-      assert.equal(Object.keys(CS.importedExams()).length,1);
+      assert.equal(Object.keys(CS.importedExams()).length,7);
     } finally { storage.setItem=set; }
     const legacy=CS.importAll({app:backup.app,version:1,results:[{...r,id:'att-legacy'}]},'merge');
     assert.equal(legacy.attempts,1);
     assert.equal(CS.getDraft(mock.id).endsAt,draft.endsAt);
   } finally { target.window.close(); visitor.window.close(); }
+});
+
+test('all 100 pseudocode solutions run on the published interpreter, with independent edge cases',async()=>{
+  const [bank,tracks,engine]=await Promise.all([
+    loadBundle('assets/js/studio/practice.js','PseudocodePractice'),
+    loadBundle('assets/js/studio/lessons.js','StudioLessons'),text('assets/js/pseudo/engine.js')
+  ]);
+  const track=tracks.find(t=>t.id==='pseudocode'), all=Object.values(bank).flat();
+  assert.deepEqual(Object.keys(bank),track.lessons.map(l=>l.id));
+  assert.equal(all.length,100);
+  assert.deepEqual(all.map(q=>q.id),track.exerciseIds);
+  assert.equal(new Set(track.exerciseIds).size,100);
+  assert.equal(new Set(all.map(q=>q.title)).size,100);
+  assert.deepEqual(['easy','medium','hard'].map(level=>all.filter(q=>q.level===level).length),[36,42,22]);
+  const p=new JSDOM('',{runScripts:'outside-only'});
+  try {
+    p.window.eval(engine);
+    const run=(source,input)=>{
+      const m=new p.window.PseudoEngine.Machine(source,input.signal===''?[]:input.signal.split('\n'),JSON.parse(input.setup||'{}'));
+      while(m.step()) {}
+      return m;
+    };
+    for (const [topic,group] of Object.entries(bank)) {
+      assert(group.length>=14,topic);
+      assert.deepEqual([...new Set(group.map(q=>q.level))],['easy','medium','hard'],topic);
+      for (const q of group) {
+        assert.match(q.id,/^pc-[a-z\d-]+$/);
+        assert(q.title&&q.concept&&q.prompt&&q.hint&&q.cases.length>=3,q.id);
+        assert(q.starter.includes('// TODO')&&!q.solution.includes('// TODO'),q.id);
+        assert(new Set(q.cases.map(c=>JSON.stringify([c.signal,c.setup]))).size===q.cases.length,`${q.id}: duplicate fixtures`);
+        for (const [i,c] of q.cases.entries()) {
+          const label=`${q.id}: case ${i+1}`;
+          const m=run(q.solution,c);
+          assert.equal(m.output.join('\n'),c.expected.text,label);
+          for (const [name,value] of Object.entries(c.expected.files||{})) assert.equal(m.fileText(name),value,`${label} file ${name}`);
+        }
+      }
+    }
+  } finally { p.window.close(); }
+});
+
+test('Your Turn opens distinct exercises, filters levels, checks output and preserves lesson and exercise drafts',async()=>{
+  const files=['store','studio/lessons','studio/practice','pseudo/engine','studio/studio'];
+  const scripts=await Promise.all(files.map(n=>text(`assets/js/${n}.js`)));
+  const key='cs9618.studio.v1', lessonKey='pseudocode:values';
+  const first=await page('coding-studio.html','?track=pseudocode#your-turn');
+  const w=first.window, d=w.document, $=id=>d.getElementById(id);
+  const open=async()=>{await new Promise(resolve=>setImmediate(resolve));};
+  const select=(el,value)=>{el.value=value;el.dispatchEvent(new w.Event('change',{bubbles:true}));};
+  const edit=source=>{$('studio-code').value=source;$('studio-code').dispatchEvent(new w.Event('input',{bubbles:true}));};
+  const setup=(win,raw)=>{
+    win.localStorage.setItem(key,raw);
+    win.HTMLElement.prototype.scrollIntoView=()=>{};
+    win.requestAnimationFrame=fn=>fn();
+    scripts.forEach(s=>win.eval(s));
+  };
+  const previous='// previous lesson draft';
+  const prior=JSON.stringify({passed:{[lessonKey]:true},drafts:{[lessonKey]:{mode:'practice',practice:{code:previous}},'sql:select':{example:{code:'SELECT 1;'}}}});
+  try {
+    setup(w,prior);
+    assert($('your-turn'));
+    assert.equal(d.querySelectorAll('.studio-outline ol li').length,7);
+    assert.equal($('studio-code').value,previous);
+    assert.match($('studio-track-count').textContent,/1 of 7 lesson checks/);
+    assert.match($('studio-bank-count').textContent,/0 of 100/);
+    assert.equal($('studio-exercise').options.length,15); // original intro plus 14 exercises
+    $('studio-next-exercise').click();
+    const q=w.PseudocodePractice.values[0], id=q.id;
+    assert.equal(new URL(w.location.href).searchParams.get('exercise'),id);
+    assert.equal($('studio-code').value,q.starter);
+    assert.match($('studio-editor-prompt').textContent,/Total distance · Easy/);
+    select($('studio-level'),'hard');
+    assert.equal($('studio-exercise').options.length,4); // current Easy, intro, two Hard
+    assert.equal($('studio-exercise').value,id);
+    $('studio-check').click();
+    await open();
+    assert.equal(d.querySelectorAll('.case-fail').length,q.cases.length);
+    assert.match($('studio-bank-count').textContent,/0 of 100/);
+    edit(q.solution);
+    $('studio-check-workbench').click();
+    await open();
+    assert.equal(d.querySelectorAll('.case-pass').length,q.cases.length);
+    assert.match($('studio-bank-count').textContent,/1 of 100/);
+    assert.match($('studio-exercise').selectedOptions[0].textContent,/Checked/);
+    $('studio-example').click();
+    assert.match($('studio-code').value,/Area/);
+    $('studio-practice').click();
+    assert.equal($('studio-code').value,q.solution);
+    $('studio-next-exercise').click();
+    assert.match($('studio-editor-prompt').textContent,/Find the finish time · Hard/);
+    select($('studio-exercise'),'');
+    assert.equal($('studio-code').value,previous);
+    select($('studio-level'),'all');
+    select($('studio-exercise'),id);
+    assert.equal($('studio-code').value,q.solution);
+    const transfer=w.CS.exportAll();
+    assert.equal(transfer.studio.drafts['sql:select'].example.code,'SELECT 1;');
+    assert.equal(transfer.studio.drafts[`pseudocode:${id}`].practice.code,q.solution);
+    const reload=await page('coding-studio.html',w.location.search+'#workbench');
+    try {
+      setup(reload.window,JSON.stringify(transfer.studio));
+      assert.equal(reload.window.document.getElementById('studio-code').value,q.solution);
+      assert.match(reload.window.document.getElementById('studio-bank-count').textContent,/1 of 100/);
+    } finally { reload.window.close(); }
+  } finally { w.close(); }
+});
+
+test('the full pseudocode lab traces a separate copy of an exercise with its input files',async()=>{
+  const lab=await page('pseudocode.html','?exercise=pc-file-first-line#lab-exercise'), w=lab.window, d=w.document;
+  const studio=await page('coding-studio.html','?track=pseudocode&exercise=pc-file-first-line#workbench'), s=studio.window;
+  const read=async(win,names)=>{for (const n of names) win.eval(await text(`assets/js/${n}.js`));};
+  try {
+    s.HTMLElement.prototype.scrollIntoView=()=>{};
+    s.requestAnimationFrame=fn=>fn();
+    await read(s,['store','studio/lessons','studio/practice','pseudo/engine','studio/studio']);
+    const q=s.PseudocodePractice.files[0];
+    const code=s.document.getElementById('studio-code');
+    code.value=q.solution;
+    code.dispatchEvent(new s.Event('input'));
+    assert.equal(s.document.getElementById('studio-setup-box').open,true);
+    assert.equal(s.document.getElementById('studio-full-lab').href,w.location.href);
+    w.localStorage.setItem(s.CS.KEYS.studio,s.localStorage.getItem(s.CS.KEYS.studio));
+    await read(w,['store','pseudo/engine','studio/practice','pseudo/editor']);
+    assert.equal(d.getElementById('lab-exercise').hidden,false);
+    assert.equal(d.getElementById('lab-exercise-title').textContent,q.title);
+    assert.equal(d.getElementById('source').value,q.solution);
+    assert.match(d.getElementById('seed-files').textContent,/note\.txt/);
+    assert.match(d.getElementById('lab-exercise-back').href,/lesson=files&exercise=pc-file-first-line&mode=practice#workbench$/);
+    d.getElementById('step').click();
+    assert.match(d.getElementById('status').textContent,/line/i);
+    d.getElementById('source').value='';
+    d.getElementById('source').dispatchEvent(new w.Event('input'));
+    assert.equal(w.CS.load(w.CS.KEYS.studio,{}).drafts[`pseudocode:${q.id}`].practice.code,q.solution);
+  } finally { w.close(); s.close(); }
 });

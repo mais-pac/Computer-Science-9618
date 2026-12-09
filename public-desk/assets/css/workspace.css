@@ -107,3 +107,10 @@
 @media(max-width:850px){.practice-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-filters label:has([type=search]){grid-column:1/-1}}
 @media(max-width:640px){.workspace-hero,.practice-start,.calendar-now,.study-tiles,.progress-papers,.topic-evidence,.bridge-grid {grid-template-columns:minmax(0,1fr)}.progress-hero > .workspace-actions{justify-content:flex-start}.practice-snapshot,.calendar-now > div:last-child{padding:8px 0 0;border-left:0;border-top:1px solid var(--border)}.calendar-exams{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-exams article{align-items:flex-start;gap:5px;padding:6px}.calendar-exams time{width:32px;font-size:1.25rem}.calendar-exams .kicker{font-size:.58rem;line-height:1.1}.practice-row,.history-row{padding:8px;gap:5px}.history-row{grid-template-columns:minmax(0,1fr) auto}.history-row>a{grid-column:1/-1;justify-self:start}.calendar-day{grid-template-columns:33px minmax(0,1fr);gap:6px;padding:7px}.calendar-controls #calendar-current{flex-basis:100%;justify-content:center}}
 .link-only-question {margin-bottom:7px;scroll-margin-top:calc(var(--nav-h,61px) + 12px)}
+
+.teacher-set-list {display:grid;gap:6px}
+.teacher-sets h3,.teacher-empty p {margin:0 0 4px}
+.teacher-sets > p {margin:0 0 8px}
+#local-practice {margin-top:15px;scroll-margin-top:calc(var(--nav-h,61px) + 12px)}
+#teacher-quizzes .teacher-mock-card h3 a {color:var(--fg);overflow-wrap:anywhere}
+@media(max-width:480px){.teacher-set-list .practice-row{grid-template-columns:minmax(0,1fr)}.teacher-set-list .practice-row-actions{justify-items:start}}

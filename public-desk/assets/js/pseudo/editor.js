@@ -205,12 +205,15 @@ CLOSEFILE "uppercase.txt"` }
   source.addEventListener('input', reset); inputs.addEventListener('input', reset);
   source.addEventListener('scroll', () => { gutter.scrollTop = source.scrollTop; });
   for (const name of Object.keys(examples)) { const opt = document.createElement('option'); opt.textContent = name; $('examples').append(opt); }
+  function loadProgram(program) {
+    source.value = program.source; inputs.value = program.inputs || '';
+    seed.clear();
+    for (const [filename, data] of Object.entries(program.files || {})) if (typeof data==='string') seed.set(filename, data);
+    $('file-form').reset(); reset(); showSeed();
+  }
   function loadExample(name) {
     const example = examples[name]; if (!example) return;
-    $('examples').value = name;
-    source.value = example.source; inputs.value = example.inputs || '';
-    seed.clear(); for (const [filename, data] of Object.entries(example.files || {})) seed.set(filename, data);
-    $('file-form').reset(); reset(); showSeed();
+    $('examples').value = name; loadProgram(example);
   }
   $('examples').onchange = () => {
     if (!Object.values(examples).some(e => e.source === source.value) && !confirm('Replace your current program with this example?')) {
@@ -227,6 +230,23 @@ CLOSEFILE "uppercase.txt"` }
     }
     seed.set(name, contents); e.currentTarget.reset(); reset(); showSeed(); message(`${name} set as a virtual input file.`);
   };
-  if (new URLSearchParams(location.search).get('example') === 'first-trace') loadExample(startExample);
+  const route = new URLSearchParams(location.search);
+  const practiceId = route.get('exercise');
+  const topic = Object.entries(window.PseudocodePractice||{}).find(([,group])=>group.some(q=>q.id===practiceId));
+  if (topic) {
+    const CS=window.CS, q=topic[1].find(q=>q.id===practiceId), sample=q.cases[0];
+    const draft=CS.load(CS.KEYS.studio,{})?.drafts?.[`pseudocode:${q.id}`]?.practice;
+    let files=JSON.parse(sample.setup||'{}');
+    try {
+      const draftFiles=JSON.parse(draft?.setup);
+      if(draftFiles && !Array.isArray(draftFiles) && typeof draftFiles==='object' && Object.values(draftFiles).every(v=>typeof v==='string')) files=draftFiles;
+    } catch (_) { /* A missing or invalid draft setup uses the sample files. */ }
+    $('examples').selectedIndex=-1;
+    loadProgram({source:typeof draft?.code==='string'?draft.code:q.starter,inputs:typeof draft?.signal==='string'?draft.signal:sample.signal,files});
+    $('lab-exercise-title').textContent=q.title;
+    $('lab-exercise-prompt').innerHTML=CS.md(q.prompt);
+    $('lab-exercise-back').href=`coding-studio.html?track=pseudocode&lesson=${topic[0]}&exercise=${q.id}&mode=practice#workbench`;
+    $('lab-exercise').hidden=false;
+  } else if (route.get('example') === 'first-trace') loadExample(startExample);
   else reset();
 })();

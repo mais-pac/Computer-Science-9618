@@ -5,6 +5,12 @@ const { coach }=require('./worked-coaching.js');
 const { papers }=require('../../assets/js/paper-catalog.js');
 const { cambridgePapers, locators, schemeDisclosure, schemePicker }=require('../mark-scheme-markup.js');
 const hub='https://schoolsupporthub.cambridgeinternational.org/';
+const mirror='https://bestexamhelp.com/exam/cambridge-international-a-level/computer-science-9618';
+// Best Exam Help's 11 sitting indexes list both documents for every edition in
+// this archive. The viewer's “View full screen” link uses the original filename.
+// Check the mirror's index and PDF path before extending this range.
+const mirroredSeries=new Set(['s21','w21','s22','w22','s23','w23','s24','w24','s25','w25','s26']);
+const mirrorPdf=(entry,type)=>`${mirror}/${entry.session.year}/9618_${entry.series}_${type}_${entry.component}.pdf`;
 const external='target="_blank" rel="noopener noreferrer"';
 const fileIcon='<svg class="paper-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>';
 const marks=n=>`${n} ${n===1?'mark':'marks'}`;
@@ -103,7 +109,11 @@ export function renderPaper(entry,questions,topics=new Map()) {
         <ul class="paper-facts" aria-label="Paper details"><li>${meta.level}</li><li>Variant ${variant}</li><li>75 marks</li><li>${meta.duration}</li></ul>
         ${available?`<a class="btn btn-primary paper-start" href="#worked-paper">Read worked solutions${arrow('↓')}</a>`:''}
         <p class="papers-alias">Also known as <span>9618/${component}/${session.shorthand}/${String(session.year).slice(-2)}</span> or <span>9618 ${entry.series} ${component}</span></p></div>
-        <nav class="paper-actions" aria-label="Paper resources"><p class="paper-label">Paper resources</p>${resource('Cambridge past papers','Find official samples and mark schemes',cambridgePapers)}${resource('School Support Hub','Get the exact sitting through your school',hub)}${verified?`<a class="paper-action worked" href="#q1-scheme">${fileIcon}<span><strong>Mark Scheme Answer</strong><small>Choose your own matching PDF</small></span>${arrow('↓')}</a>`:''}</nav>
+        <nav class="paper-actions" aria-label="Paper resources"><p class="paper-label">Paper resources</p>
+          ${mirroredSeries.has(entry.series)?`${resource('Question paper PDF','Best Exam Help · opens in a new tab',mirrorPdf(entry,'qp'))}${resource('Mark scheme PDF','Best Exam Help · opens in a new tab',mirrorPdf(entry,'ms'))}`:''}
+          ${verified?`<a class="paper-action worked" href="#q1-scheme">${fileIcon}<span><strong>Mark Scheme Answer</strong><small>Open your matching PDF in the local reader</small></span>${arrow('↓')}</a>`:''}
+          <p class="paper-resource-fallback">Other sources: <a href="${cambridgePapers}" ${external}>Cambridge</a> · <a href="${hub}" ${external}>School Support Hub</a></p>
+        </nav>
       </div>
       <section class="paper-content" id="worked-paper" tabindex="-1" aria-labelledby="worked-heading"><div class="worked-title"><div><p class="paper-label">Review &amp; revise</p><h2 id="worked-heading">${heading}</h2></div><span class="paper-tag">${available?'Independent walkthrough':verified?'Verified PDF':'Reference only'}</span></div>
         ${available?walkthrough(entry,questions,topics):verified?`${schemePicker(slug)}${locators[slug].questions.map((_,i)=>`<article id="q${i+1}"><h3>Question ${i+1}</h3>${schemeDisclosure(slug,i+1)}</article>`).join('')}`:`<div class="worked-empty"><h3>No worked solution for this sitting yet</h3><p>Find the original using the paper code above, or <a href="../worked-solutions.html?paper=${paper}">browse worked solutions for Paper ${paper}</a>.</p></div>`}

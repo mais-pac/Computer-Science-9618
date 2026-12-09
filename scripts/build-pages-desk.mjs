@@ -82,6 +82,12 @@ const tracks = ['sql','assembly','python','pseudocode'].map(name=>require(new UR
 for (const track of tracks) for (const [slug,q] of track.references) {
   if (!locators[slug]?.questions[q-1]) throw Error(`Unverified lesson reference: ${slug} Q${q}`);
 }
+const pseudocode = tracks.find(t=>t.id==='pseudocode');
+const practice = Object.fromEntries(pseudocode.lessons.map(({id})=>[
+  id,require(new URL(`data/studio/pseudocode-practice/${id}.js`,source).pathname)
+]));
+pseudocode.exerciseIds=Object.values(practice).flatMap(group=>group.map(q=>q.id));
+await write(js('studio/practice'),data('PseudocodePractice',practice));
 await write(js('studio/lessons'),data('StudioLessons',tracks));
 await write(js('calendar-weeks'),data('StudyWeeks',weeks));
 await write(js('logic-examples'),data('LogicExamples',[]));

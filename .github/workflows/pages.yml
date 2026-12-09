@@ -106,6 +106,15 @@ jobs:
           grep -Fq 'id="examList"' /tmp/cs9618-exams.html
           get 'assets/js/timed-practice.js' > /tmp/cs9618-timed.js
           grep -Fq 'Restore a backup' /tmp/cs9618-timed.js
+          grep -Fq 'id="teacher-quizzes"' /tmp/cs9618-timed.js
+          grep -Fq 'Import classroom sets' /tmp/cs9618-timed.js
+          get 'coding-studio.html' > /tmp/cs9618-studio.html
+          grep -Fq 'assets/js/studio/practice.js' /tmp/cs9618-studio.html
+          get 'assets/js/studio/practice.js' > /tmp/cs9618-studio-practice.js
+          grep -Fq '"id":"pc-trip-total"' /tmp/cs9618-studio-practice.js
+          grep -Fq '"id":"pc-file-merge"' /tmp/cs9618-studio-practice.js
+          get 'pseudocode.html' > /tmp/cs9618-lab.html
+          grep -Fq '100 pseudocode exercises' /tmp/cs9618-lab.html
           get 'content/data.js' > /tmp/cs9618-content.js
           grep -Fq '"id":"ai-chapter-quiz-01"' /tmp/cs9618-content.js
           grep -Fq '"id":"mix-ai-paper2-sections-9-12"' /tmp/cs9618-content.js
@@ -120,5 +129,10 @@ jobs:
           grep -Fq 'id="q1-scheme"' /tmp/cs9618-paper.html
           grep -Fq 'id="q1-solution"' /tmp/cs9618-paper.html
           grep -Fq 'id="site-links"' /tmp/cs9618-paper.html
+          grep -Fq 'https://bestexamhelp.com/exam/cambridge-international-a-level/computer-science-9618/2026/9618_s26_qp_42.pdf' /tmp/cs9618-paper.html
+          grep -Fq 'https://bestexamhelp.com/exam/cambridge-international-a-level/computer-science-9618/2026/9618_s26_ms_42.pdf' /tmp/cs9618-paper.html
+          get 'papers/9618-32-on-2021.html' > /tmp/cs9618-early-paper.html
+          grep -Fq 'https://bestexamhelp.com/exam/cambridge-international-a-level/computer-science-9618/2021/9618_w21_qp_32.pdf' /tmp/cs9618-early-paper.html
+          grep -Fq 'https://bestexamhelp.com/exam/cambridge-international-a-level/computer-science-9618/2021/9618_w21_ms_32.pdf' /tmp/cs9618-early-paper.html
           get 'assets/js/mark-scheme-reader.mjs' > /tmp/cs9618-reader.mjs
           grep -Fq 'mark-scheme-core.mjs' /tmp/cs9618-reader.mjs

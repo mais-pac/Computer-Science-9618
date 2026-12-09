@@ -81,3 +81,31 @@
 .studio-editor-prompt {margin:0 0 8px;padding:7px 9px;border-inline-start:3px solid var(--signal);background:var(--bg-2);border-radius:4px;color:var(--fg);font-size:.85rem}
 .studio-extension ol {padding-inline-start:20px;margin:8px 0 0;color:var(--fg-dim)}
 .studio-extension li + li {margin-top:5px}
+
+/* Topic practice sits beside the original lesson check, not in its place. */
+.studio-outline li small {display:block;margin-top:2px;color:var(--fg-dim);font-size:.71rem;font-weight:400}
+.studio-outline-practice {margin:11px 0;padding:8px;background:var(--bg-2);border-inline-start:2px solid var(--primary);border-radius:5px;font-size:.8rem}
+.studio-outline-practice a {display:block;font-weight:700}
+.studio-outline-practice small {color:var(--fg-dim)}
+.studio-lab,.studio-task,#studio-check-status {scroll-margin-top:calc(var(--nav-h,61px) + 12px)}
+.studio-bank-link {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;margin:0 0 10px;font-size:.83rem;color:var(--fg-dim)}
+.studio-bank-link a {font-weight:700}
+.studio-picker {display:grid;grid-template-columns:minmax(110px,.36fr) minmax(0,1fr) auto;align-items:end;gap:8px;margin:13px 0 12px}
+.studio-picker > div {display:grid;gap:4px;min-width:0}
+.studio-picker label {font-size:.79rem;font-weight:700}
+.studio-picker select {min-width:0;width:100%;min-height:42px;color:var(--fg);background:var(--bg);padding:5px 7px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.84rem}
+.studio-picker button {min-height:42px}
+.studio-task-heading {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.studio-task-heading h4,.studio-skill {margin:0}
+.studio-skill,.studio-bank-subtitle {font-size:.84rem;color:var(--fg-dim)}
+.studio-level {border-radius:999px;padding:2px 7px;border:1px solid var(--border);background:var(--bg-2);font:700 .72rem/1.4 var(--mono)}
+.studio-level.easy {border-color:var(--green)}
+.studio-level.medium {border-color:var(--signal)}
+.studio-level.hard {border-color:var(--primary)}
+.studio-sample {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;margin:8px 0 0}
+.studio-sample > div {min-width:0;background:var(--card);padding:6px;border-radius:5px}
+.studio-sample dt {font-weight:700;overflow-wrap:anywhere}.studio-sample dd {margin:0}
+#studio-task-help pre {white-space:pre-wrap;overflow-wrap:anywhere}
+#studio-task-help pre[tabindex] {white-space:pre}
+#studio-full-lab[hidden],#studio-check-workbench[hidden] {display:none}
+@media(max-width:560px){.studio-picker{grid-template-columns:minmax(0,1fr)}.studio-picker button{justify-self:start}}

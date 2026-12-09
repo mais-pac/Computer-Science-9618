@@ -499,7 +499,7 @@ STRING_TO_NUM("42") / NUM_TO_STRING(42)`
         <button type="button" class="btn btn-danger" id="resetBtn">${CS.icon('trash')} Reset local study data</button>
       </div>
       <p id="bkMsg" class="small" role="status"></p>
-      <p class="small" style="color:var(--fg-dim);margin-top:14px">From the full Study Desk, choose <strong>Export backup with timed sets</strong> to bring the Teacher Mock and other local sets. Keep the file private: it can contain classroom questions, answers, and code.</p>
+      <p class="small" style="color:var(--fg-dim);margin-top:14px">From the full Study Desk, choose <strong>Export backup with timed sets</strong> to bring the Teacher Mock, chapter quizzes and other local sets. Keep the file private: it can contain classroom questions, answers, and code.</p>
       <div id="bkLinks" class="row" hidden><a class="btn btn-sm" href="exams.html#teacher-quizzes">Open Teacher quizzes</a><a class="btn btn-sm" href="progress.html#history">View attempt history</a></div>
       <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Close</button></div>
     </div>`;
