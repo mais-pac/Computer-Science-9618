@@ -183,11 +183,21 @@ window.CS = window.CS || {};
     return CS.state.index;
   };
 
+  // Rebrand visible study-set titles without changing their IDs, provenance or saved definitions.
+  CS.practiceTitle = (title,origin) => origin==='ai' && typeof title==='string' ? title
+    .replace(/\bAI practice\b/gi,'Study Desk practice')
+    .replace(/\bAI Quiz\b/gi,'Study Desk quiz')
+    .replace(/\bAI Mock\b/gi,'Study Desk mock')
+    .replace(/\bAI reconstruction\b/gi,'Study Desk reconstruction') : title;
+  const examView = e => {
+    const title = CS.practiceTitle(e.title,e.origin);
+    return title===e.title?e:{...e,title};
+  };
   CS.importedExams = () => obj(read(KEYS.timedSets, {}));
   CS.getExam = async function (id) {
     if (!key(id)) return null;
     for (const set of [builtIn(), CS.importedExams(), CS.customExams()]) {
-      if (Object.hasOwn(set,id)) return set[id];
+      if (Object.hasOwn(set,id)) return examView(set[id]);
     }
     return null;
   };
@@ -199,7 +209,7 @@ window.CS = window.CS || {};
     const custom = CS.customExams();
     return [...Object.values(published),
       ...Object.values(copied).filter(e=>!Object.hasOwn(published,e.id)),
-      ...Object.values(custom).filter(e=>!Object.hasOwn(published,e.id) && !Object.hasOwn(copied,e.id))];
+      ...Object.values(custom).filter(e=>!Object.hasOwn(published,e.id) && !Object.hasOwn(copied,e.id))].map(examView);
   };
 
   CS.getNotesIndex = function () {
@@ -309,6 +319,24 @@ window.CS = window.CS || {};
   const date = v => string(v) && Number.isFinite(Date.parse(v));
   const marks = v => Number.isFinite(v) && v>=0 && v<=10000;
   const dictOf = (v,valid,max=250) => record(v) && Object.keys(v).length<=max && Object.entries(v).every(([k,value])=>key(k) && valid(value));
+  const dayKey = v => string(v) && /^(?:19\d{2}|20\d{2}|21\d{2})-\d{2}-\d{2}$/.test(v) && date(v) && new Date(v).toISOString().slice(0,10)===v;
+  const eventTypes = Object.freeze({study:'Study', exam:'Exam', deadline:'Deadline', personal:'Personal'});
+  const maxCalendarEvents = 1200;
+  const validCalendarEvent = e => record(e) && dayKey(e.date) && string(e.title) && !!e.title.trim() && e.title.length<=90 &&
+    (e.time==='' || (string(e.time) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.time))) &&
+    string(e.notes) && e.notes.length<=600 && string(e.type) && Object.hasOwn(eventTypes,e.type) && typeof e.done==='boolean';
+  const safeCalendarEvents = v => Object.fromEntries(Object.entries(obj(v)).filter(([id,e])=>key(id) && validCalendarEvent(e)));
+  CS.calendarTypes=eventTypes;
+  CS.isCalendarDay=dayKey;
+  CS.calendarEvents=()=>safeCalendarEvents(obj(read(KEYS.calendar,{})).events);
+  CS.setCalendarEvent=(id,event)=>{
+    if(!key(id) || (event!==null && !validCalendarEvent(event)))throw Error('Enter a title, a valid date and an optional time.');
+    const current=obj(read(KEYS.calendar,{})), events=safeCalendarEvents(current.events);
+    if(event===null)delete events[id];
+    else events[id]=event;
+    if(Object.keys(events).length>maxCalendarEvents)throw Error('Your calendar is full. Remove an older event first.');
+    return write(KEYS.calendar,{...current,events});
+  };
   const row = v => list(v,60) && v.every(scalar);
   const grid = v => list(v,250) && v.every(r=>r==null || row(r));
   const graph = v => record(v) && list(v.parts,100) && v.parts.every(p=>record(p) && key(p.id) && /^[A-Z]+$/.test(p.type) && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.label==null || string(p.label))) &&
@@ -382,6 +410,7 @@ window.CS = window.CS || {};
     if (data.results!=null && (!list(data.results,10000) || !data.results.every(validResult))) throw Error('The backup contains an invalid attempt.');
     if (data.bookmarks!=null && (!list(data.bookmarks,10000) || !data.bookmarks.every(string))) throw Error('The backup contains an invalid bookmark.');
     if (data.timedSets!=null && !list(data.timedSets,250)) throw Error('The copied timed sets could not be read.');
+    if (data.calendar?.events!=null && !dictOf(data.calendar.events,validCalendarEvent,maxCalendarEvents)) throw Error('The backup contains an invalid calendar event.');
     for (const [id,draft] of Object.entries(obj(data.drafts))) {
       if (!record(draft) || !key(id) || draft.examId!==id || !key(draft.id) || !date(draft.startedAt) || !Number.isFinite(draft.endsAt) ||
           draft.endsAt<Date.parse(draft.startedAt) || draft.endsAt>Date.parse(draft.startedAt)+360*60000 ||
@@ -416,7 +445,12 @@ window.CS = window.CS || {};
     if (data.timedSets!=null || replace) merged.timedSets=Object.fromEntries(copied);
     if (data.drafts!=null) merged.drafts={...newDrafts,...drafts};
     if (data.prefs!=null && replace) merged.prefs=data.prefs;
-    if (data.calendar!=null) merged.calendar=replace ? data.calendar : {done:{...obj(data.calendar.done),...obj(read(KEYS.calendar,{}).done)}};
+    if (data.calendar!=null) {
+      const current=replace ? {} : obj(read(KEYS.calendar,{}));
+      const events={...obj(data.calendar.events),...safeCalendarEvents(current.events)};
+      if(Object.keys(events).length>maxCalendarEvents)throw Error('The restored calendar would contain too many events.');
+      merged.calendar={...data.calendar,...current,done:{...obj(data.calendar.done),...obj(current.done)},events};
+    }
     if (data.studio!=null) {
       const current=replace ? {} : obj(read(KEYS.studio,{}));
       merged.studio={passed:{...obj(data.studio.passed),...obj(current.passed)},drafts:{...obj(data.studio.drafts),...obj(current.drafts)},last:current.last||data.studio.last};

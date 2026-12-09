@@ -548,7 +548,7 @@ STRING_TO_NUM("42") / NUM_TO_STRING(42)`
       finally { ev.target.value = ''; importButton.disabled=false; }
     };
     select('#resetBtn').onclick = () => {
-      if (confirm('Delete local timed attempts, drafts, copied timed sets, notes, custom exams, calendar checks and Coding Studio work from this browser?')) {
+      if (confirm('Delete local timed attempts, drafts, copied timed sets, notes, custom exams, calendar events and checks, and Coding Studio work from this browser?')) {
         CS.resetAll();
         close();
         CS.toast('Local study data cleared');
