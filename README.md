@@ -10,8 +10,8 @@ An independent revision workspace for **Cambridge International AS & A Level Com
 | --- | --- |
 | [Master Plan](https://mais-pac.github.io/Computer-Science-9618/master-plan.html), [AS Roadmap](https://mais-pac.github.io/Computer-Science-9618/study-plan.html), and [Calendar](https://mais-pac.github.io/Computer-Science-9618/calendar-plan.html) | Organise revision into milestones, topic checklists, and study sessions. |
 | [Topic Analysis](https://mais-pac.github.io/Computer-Science-9618/analysis.html) | Explore historical topic patterns, mark distributions, and grade thresholds. These are not predictions. |
-| [Worked Solutions](https://mais-pac.github.io/Computer-Science-9618/worked-solutions.html) and [Question Bank](https://mais-pac.github.io/Computer-Science-9618/questions.html) | Find the right paper and variant, read an independent walkthrough, and select questions for practice. |
-| [Coding Studio](https://mais-pac.github.io/Computer-Science-9618/coding-studio.html) and [Logic Gate Lab](https://mais-pac.github.io/Computer-Science-9618/logic-gates.html) | Practise SQL, assembly, Python, and pseudocode, or build and test a circuit. |
+| [Past Papers](https://mais-pac.github.io/Computer-Science-9618/past-papers.html), [Worked Solutions](https://mais-pac.github.io/Computer-Science-9618/worked-solutions.html), and [Question Bank](https://mais-pac.github.io/Computer-Science-9618/questions.html) | Open exact question-paper and mark-scheme PDFs under **Paper resources**, review independent walkthroughs, or select questions by topic. |
+| [Coding Studio](https://mais-pac.github.io/Computer-Science-9618/coding-studio.html) and [Logic Gate Lab](https://mais-pac.github.io/Computer-Science-9618/logic-gates.html) | Practise SQL, assembly, Python, and pseudocode, or build and test a circuit. The [Pseudocode track](https://mais-pac.github.io/Computer-Science-9618/coding-studio.html?track=pseudocode#your-turn) has 100 original exercises with separate drafts, tests, hints and solutions. |
 | [Timed Practice](https://mais-pac.github.io/Computer-Science-9618/exams.html) and [Progress](https://mais-pac.github.io/Computer-Science-9618/progress.html) | Sit original practice sets, self-mark written answers, and review attempt history. |
 
 ## Public and private editions
@@ -22,8 +22,8 @@ An independent revision workspace for **Cambridge International AS & A Level Com
 ## Move your timed practice and progress
 
 1. In the **same browser and 8080 Study Desk preview where you practised**, open **Progress → Backup / restore → Export backup with timed sets**. Reload that preview if you still see the old backup dialog. This creates a private JSON file with your local attempts, answers, drafts, and timed sets.
-2. On the [live Timed Practice page](https://mais-pac.github.io/Computer-Science-9618/exams.html#local-practice), select **Restore a backup → Import backup** and choose that file. The site reads it locally, keeps existing records with the same IDs, and leaves the 8080 copy unchanged.
-3. Open **Teacher quizzes → Open mock** (or **Resume mock**), and check **Progress → Attempt history** for your imported results. A resumed draft keeps its original deadline.
+2. In [Timed Practice → Teacher quizzes](https://mais-pac.github.io/Computer-Science-9618/exams.html#teacher-quizzes), select **Import classroom sets → Import backup** and choose the file. If you’ve already imported quizzes, use **Copy timed sets and progress → Restore a backup** instead. The site reads the file locally, keeps existing records with the same IDs, and leaves the source unchanged.
+3. **Teacher quizzes** lists the mock and all imported chapter quizzes together. Open, resume, or retake any set. Check **Progress → Attempt history** for imported results. A resumed draft keeps its original deadline.
 
 Keep the backup file private. It can contain classroom questions and your answers. This moves browser records; it does not migrate logins, server-only scores, or create cross-device sync on the public site.
 

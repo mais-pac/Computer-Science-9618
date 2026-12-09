@@ -33,3 +33,9 @@
 @media (max-width:450px) { .lab-heading,.lab-pad {padding-inline:12px;} .lab-code {grid-template-columns:2.25rem minmax(0,1fr);} }
 .lab-heading label { white-space:nowrap; }
 @media(max-width:450px){.lab-heading label {display:grid;width:100%;}}
+
+.lab-exercise {background:var(--card);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:9px;padding:12px 15px;margin:0 0 15px;overflow-wrap:anywhere}
+.lab-exercise h2,.lab-exercise p {margin:0 0 6px}
+.lab-exercise a {font-weight:700}
+#editor-heading {scroll-margin-top:calc(var(--nav-h,61px) + 12px)}
+#lab-exercise {scroll-margin-top:calc(var(--nav-h,61px) + 12px)}

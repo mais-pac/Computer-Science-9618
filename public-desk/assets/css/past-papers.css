@@ -89,6 +89,8 @@
 .paper-actions .worked { background: color-mix(in srgb, var(--primary) 9%, var(--card)); border-color: color-mix(in srgb, var(--primary) 26%, var(--border)); margin-top: 3px; }
 .paper-action.worked strong, .paper-action.worked .paper-icon, .paper-arrow { color: var(--primary); }
 .paper-action.unavailable { color: var(--fg-dim); }
+.paper-resource-fallback { margin: 9px 8px 2px; color: var(--fg-dim); font-size: .74rem; }
+.paper-resource-fallback a { text-decoration: underline; text-underline-offset: 2px; }
 .paper-icon { width: 20px; height: 20px; flex: none; }
 
 .paper-content { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--border); }

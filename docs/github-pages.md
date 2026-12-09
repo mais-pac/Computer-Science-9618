@@ -15,7 +15,13 @@ The workflow publishes **only** `build/pages-desk/`. `public-desk/` holds review
 
 Timed Practice includes 85 original sets: two Studio sprints and 83 reviewed, existing AI practice sets. `public-desk/data/practice-catalogue.json` enumerates the exact approved files and their SHA-256 fingerprints. The builder does not read the private exam index, generated content bundle or classroom tests. Review changed quiz content before updating fingerprints; do not allowlist by source label or filename pattern alone.
 
-On the public site, **Timed practice → Copy timed sets and progress → Restore a backup** can restore a transfer file exported from the full Desk. The exact Teacher Mock and completed work can be used after import in that browser. They are not in the deploy artifact and are not uploaded, and another visitor does not see them. See [transfer instructions](../README.md#move-your-timed-practice-and-progress).
+On the public site, **Timed Practice → Teacher quizzes → Import classroom sets** can restore a transfer file exported from the full Desk. The supplied mock and all included teacher chapter sets appear together in this section. Sets reconstructed by AI stay under AI practice. The classroom sets and completed work are not in the deploy artifact or uploaded. See [transfer instructions](../README.md#move-your-timed-practice-and-progress).
+
+### Archive and Coding Studio updates
+
+**Paper resources** on each edition page leads to the exact Best Exam Help question-paper and mark-scheme PDFs. The links use the component and sitting, not a generic search. The eleven mirror sitting indexes match the 130 editions in this archive (Oct/Nov 2021 has no 33 or 43). The build does not fetch or package the PDFs. Cambridge and the School Support Hub remain as alternatives; the verified inline reader still uses a PDF the visitor chooses. Check the external sitting index and exact PDF paths when adding an edition.
+
+The seven existing pseudocode lessons keep their worked examples and intro exercises. The exercise bank sources live in `public-desk/data/studio/pseudocode-practice/`. Each stable `pc-…` ID has an original question, hint, starter, solution and at least three input/output fixtures. The Pages test runs each solution in the shipped interpreter (including virtual files). Exercise drafts and passed checks use their own IDs in the existing Studio backup; the lesson totals are unchanged. The full lab can open a tracing copy, which does not write back to the Studio draft.
 
 Don’t select a branch or the repository root as a Pages source. Review any new inputs and the Git diff as well as the staged artifact before publishing.
 
